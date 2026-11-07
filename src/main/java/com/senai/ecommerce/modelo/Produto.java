@@ -89,6 +89,15 @@ public class Produto {
         this.quantidadeEmEstoque = this.quantidadeEmEstoque - quantidade;
     }
 
+    /**
+     * Aula 13: devolve unidades ao estoque — usado quando um item sai do
+     * pedido, quando o pedido é cancelado ou quando uma transação é desfeita.
+     */
+    public void reporEstoque(int quantidade) {
+        Validador.exigirPositivo(quantidade, "Quantidade deve ser positiva");
+        this.quantidadeEmEstoque = this.quantidadeEmEstoque + quantidade;
+    }
+
     @Override
     public String toString() {
         return String.format("[%s] %s - R$ %.2f (%d em estoque)",
