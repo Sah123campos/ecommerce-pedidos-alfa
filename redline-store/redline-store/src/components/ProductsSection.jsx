@@ -1,0 +1,89 @@
+import { useMemo, useState } from 'react'
+import { SearchX, SlidersHorizontal, X } from 'lucide-react'
+import { CATEGORIES, PRODUCTS } from '../data/products.js'
+import ProductCard from './ProductCard.jsx'
+
+const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+
+export default function ProductsSection({ category, onCategory, sort, onSort, query, onSearch }) {
+  const [brand,setBrand] = useState('todas')
+  const [maxPrice,setMaxPrice] = useState('todos')
+  const [minRating,setMinRating] = useState('todas')
+  const list = useMemo(() => {
+    let items = PRODUCTS.filter((p) => !p.hidden)
+    if (category !== 'todos') items = items.filter((p) => p.category === category)
+    if (brand !== 'todas') items = items.filter((p) => p.brand === brand)
+    if (maxPrice !== 'todos') items = items.filter((p) => p.price <= Number(maxPrice))
+    if (minRating !== 'todas') items = items.filter((p) => p.rating >= Number(minRating))
+    if (query.trim()) {
+      const q = norm(query.trim())
+      items = items.filter((p) =>
+        norm(`${p.name} ${p.category} ${CATEGORIES.find((c) => c.id === p.category)?.label ?? ''} ${p.tag ?? ''}`).includes(q)
+      )
+    }
+    const sorted = [...items]
+    if (sort === 'menor') sorted.sort((a, b) => a.price - b.price)
+    if (sort === 'maior') sorted.sort((a, b) => b.price - a.price)
+    if (sort === 'avaliacao') sorted.sort((a, b) => b.rating - a.rating)
+    return sorted
+  }, [category, sort, query, brand, maxPrice, minRating])
+
+  return (
+    <section className="section" id="produtos">
+      <div className="container">
+        <header className="section__head">
+          <div>
+            <span className="eyebrow">SELEÇÃO REDLINE</span>
+            <h2 className="section__title">DESTAQUES DA <span>SEMANA</span></h2>
+          </div>
+          <label className="select">
+            <SlidersHorizontal size={16} />
+            <span className="sr-only">Ordenar por</span>
+            <select value={sort} onChange={(e) => onSort(e.target.value)}>
+              <option value="relevancia">Relevância</option>
+              <option value="menor">Menor preço</option>
+              <option value="maior">Maior preço</option>
+              <option value="avaliacao">Melhor avaliação</option>
+            </select>
+          </label>
+        </header>
+
+        <div className="chips" role="tablist" aria-label="Filtrar por categoria">
+          {[{ id: 'todos', short: 'Todos' }, ...CATEGORIES].map((c) => (
+            <button key={c.id} role="tab" aria-selected={category === c.id} className={`chip ${category === c.id ? 'is-active' : ''}`} onClick={() => onCategory(c.id)}>
+              {c.short}
+            </button>
+          ))}
+        </div>
+
+        <div className="catalog-filters">
+          <label>MARCA<select value={brand} onChange={e=>setBrand(e.target.value)}><option value="todas">Todas as marcas</option><option>Redline</option><option>Vortex</option><option>NovaTech</option><option>HyperCore</option><option>Pulse</option></select></label>
+          <label>PREÇO MÁXIMO<select value={maxPrice} onChange={e=>setMaxPrice(e.target.value)}><option value="todos">Qualquer preço</option><option value="200">Até R$ 200</option><option value="400">Até R$ 400</option><option value="700">Até R$ 700</option><option value="1000">Até R$ 1.000</option></select></label>
+          <label>AVALIAÇÃO<select value={minRating} onChange={e=>setMinRating(e.target.value)}><option value="todas">Todas</option><option value="4.5">4,5 estrelas ou mais</option><option value="4.8">4,8 estrelas ou mais</option></select></label>
+        </div>
+
+        {query.trim() && (
+          <p className="results-note">
+            {list.length} resultado(s) para <b>“{query}”</b>
+            <button onClick={() => onSearch('')}><X size={14} /> limpar</button>
+          </p>
+        )}
+
+        {list.length ? (
+          <div className="grid">
+            {list.map((p, i) => (
+              <ProductCard key={p.id} product={p} style={{ '--i': i % 8 }} />
+            ))}
+          </div>
+        ) : (
+          <div className="empty">
+            <SearchX size={40} />
+            <h3>Nenhum produto encontrado</h3>
+            <p>Tente outro termo ou escolha outra categoria.</p>
+            <button className="btn btn--sm" onClick={() => { onSearch(''); onCategory('todos') }}>VER TODOS</button>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
