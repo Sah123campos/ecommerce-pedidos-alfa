@@ -39,7 +39,7 @@ export default function Checkout({ onBack, onSuccess }) {
   const fieldError=k=>errors[k]&&<small className="field-error" role="alert">{errors[k]}</small>
   const fillDemo=()=>{setData(d=>({...d,...(step===1?demoPersonal:{}),...demoAddress}));setErrors({});setStatus('Dados fictícios preenchidos.')}
 
-  
+
   const lookupCep = async () => {
     const cep = onlyDigits(data.cep); if (cep.length !== 8) {setStatus('Informe um CEP de 8 dígitos.');return} if(cep==='00000000'){setData(d=>({...d,...demoAddress}));setStatus('Endereço fictício preenchido.');return}
     setCepLoading(true)
