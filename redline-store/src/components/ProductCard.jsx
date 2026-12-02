@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Heart, ShoppingCart } from 'lucide-react'
+import { Heart, ShoppingCart, Check } from 'lucide-react'
 import { useShop } from '../context/ShopContext.jsx'
 import { brl, categoryLabel, discountOf } from '../data/products.js'
 import ProductImage from './ProductImage.jsx'
@@ -12,6 +12,15 @@ export default function ProductCard({ product, style }) {
   const fav = favorites.includes(product.id)
   const cardRef = useRef(null)
   const [visible,setVisible] = useState(false)
+  const [added, setAdded] = useState(false)
+  const feedbackTimer = useRef(null)
+  useEffect(() => () => clearTimeout(feedbackTimer.current), [])
+  const add = () => {
+    addToCart(product.id)
+    setAdded(true)
+    clearTimeout(feedbackTimer.current)
+    feedbackTimer.current = setTimeout(() => setAdded(false), 1000)
+  }
   useEffect(() => { const el=cardRef.current; if(!el)return; if(!('IntersectionObserver' in window)){setVisible(true);return} const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){setVisible(true);observer.disconnect()}},{threshold:.12,rootMargin:'0px 0px -35px 0px'}); observer.observe(el); return ()=>observer.disconnect() }, [])
   const off = discountOf(product)
 
@@ -43,8 +52,8 @@ export default function ProductCard({ product, style }) {
             <span className="price__now">{brl(product.price)}</span>
             <span className="price__pix">ou 10x de {brl(product.price / 10)}</span>
           </div>
-          <button className="card__add" onClick={() => addToCart(product.id)} aria-label={`Adicionar ${product.name} ao carrinho`}>
-            <ShoppingCart size={18} />
+          <button className={`card__add ${added ? 'is-added' : ''}`} onClick={add} aria-label={`Adicionar ${product.name} ao carrinho`}>
+            {added ? <Check size={18} /> : <ShoppingCart size={18} />}
           </button>
         </div>
       </div>

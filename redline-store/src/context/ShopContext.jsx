@@ -7,6 +7,7 @@ const ShopContext = createContext(null)
 export function ShopProvider({ children }) {
   const [cart, setCart] = useLocalStorage('redline:cart', []) // [{id, qty}]
   const [favorites, setFavorites] = useLocalStorage('redline:favorites', []) // [id]
+  const [couponOn,setCouponOn] = useState(false)
   const [drawer, setDrawer] = useState(null) // 'cart' | 'favorites' | null
   const [toast, setToast] = useState(null)
   const [detailProduct, setDetailProduct] = useState(null)
@@ -40,7 +41,7 @@ export function ShopProvider({ children }) {
   )
 
   const removeFromCart = useCallback((id) => setCart((prev) => prev.filter((i) => i.id !== id)), [setCart])
-  const clearCart = useCallback(() => setCart([]), [setCart])
+  const clearCart = useCallback(() => {setCart([]);setCouponOn(false)}, [setCart])
 
   const toggleFavorite = useCallback(
     (id) => {
@@ -57,7 +58,7 @@ export function ShopProvider({ children }) {
   const cartTotal = cartItems.reduce((s, i) => s + i.qty * i.product.price, 0)
 
   const value = {
-    cartItems, cartCount, cartTotal, addToCart, setQty, removeFromCart, clearCart,
+    cartItems, cartCount, cartTotal, couponOn, setCouponOn, addToCart, setQty, removeFromCart, clearCart,
     favorites, toggleFavorite,
     drawer, openDrawer: setDrawer, closeDrawer: () => setDrawer(null),
     detailProduct, openProduct: setDetailProduct, closeProduct: () => setDetailProduct(null),

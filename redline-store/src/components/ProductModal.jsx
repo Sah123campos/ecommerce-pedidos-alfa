@@ -1,25 +1,32 @@
 import { useEffect, useState } from 'react'
 import { X, ShoppingCart, Heart, ShieldCheck, Truck, Minus, Plus, Star } from 'lucide-react'
 import { useShop } from '../context/ShopContext.jsx'
-import { brl, categoryLabel } from '../data/products.js'
+import { brl, categoryLabel, HERO_VARIANTS } from '../data/products.js'
 import ProductImage from './ProductImage.jsx'
 
 export default function ProductModal() {
-  const { detailProduct: p, closeProduct, addToCart, favorites, toggleFavorite } = useShop()
+  const { detailProduct: selected, openProduct, closeProduct, addToCart, favorites, toggleFavorite } = useShop()
+  const [lastProduct, setLastProduct] = useState(selected)
+  const p = selected || lastProduct
+  useEffect(() => {
+    if (selected) { setLastProduct(selected); return }
+    const timer = setTimeout(() => setLastProduct(null), window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 160)
+    return () => clearTimeout(timer)
+  }, [selected])
   const [qty, setQty] = useState(1)
   useEffect(() => { setQty(1) }, [p?.id])
   useEffect(() => {
-    if (!p) return
+    if (!selected) return
     const key = (e) => e.key === 'Escape' && closeProduct()
     document.addEventListener('keydown', key)
     document.body.style.overflow = 'hidden'
     return () => { document.removeEventListener('keydown', key); document.body.style.overflow = '' }
-  }, [p, closeProduct])
+  }, [selected, closeProduct])
   if (!p) return null
-  return <div className="product-modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && closeProduct()}>
+  return <div className={`product-modal-backdrop ${selected ? '' : 'is-closing'}`} inert={!selected} onMouseDown={(e) => e.target === e.currentTarget && closeProduct()}>
     <section className="product-modal" role="dialog" aria-modal="true" aria-label={p.name}>
-      <button className="icon-btn product-modal__close" onClick={closeProduct}><X /></button>
-      <div className="product-modal__visual"><ProductImage product={p} /></div>
+      <button aria-label="Fechar detalhes" className="icon-btn product-modal__close" onClick={closeProduct}><X /></button>
+      <div className="product-modal__visual"><ProductImage key={p.id} product={p} />{(p.id.startsWith('hero-')||p.id==='kb-magma-65')&&<div className="modal-variants" aria-label="Outros modelos do Magma">{HERO_VARIANTS.map(v=><button key={v.id} className={p.id===v.id?'selected':''} onClick={()=>openProduct(v)} aria-pressed={p.id===v.id}><img src={v.image} alt=""/><span>{v.variant}</span></button>)}</div>}</div>
       <div className="product-modal__info">
         <span className="eyebrow">{categoryLabel(p.category)} · {p.brand || 'REDLINE'}</span>
         <h2>{p.name}</h2>

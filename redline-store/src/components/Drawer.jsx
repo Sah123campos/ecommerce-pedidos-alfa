@@ -16,7 +16,7 @@ export default function Drawer({ open, title, onClose, children, footer }) {
   return (
     <>
       <div className={`overlay ${open ? 'is-open' : ''}`} onClick={onClose} />
-      <aside className={`drawer ${open ? 'is-open' : ''}`} aria-hidden={!open} role="dialog" aria-label={title}>
+      <aside className={`drawer ${open ? 'is-open' : ''}`} aria-hidden={!open} inert={!open} aria-modal={open || undefined} role="dialog" aria-label={title}>
         <header className="drawer__head">
           <h2>{title}</h2>
           <button className="icon-btn" onClick={onClose} aria-label="Fechar"><X size={20} /></button>

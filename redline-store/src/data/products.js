@@ -266,6 +266,13 @@ export const PRODUCTS = [
   { id: 'ac-arm', name: 'Arm Pro Desk Mount', category: 'acessorios', image: img('mic-arm.svg'), price: 199.9, rating: 4.7, reviews: 188, brand: 'Redline', description: 'Braço articulado para liberar espaço e posicionar o microfone.', specs: ['Rotação 360°', 'Fixação por morsa', 'Estrutura metálica'] },
 ]
 
+PRODUCTS.push(
+ {id:'kb-prism-rgb',name:'Prism RGB Pro',category:'teclados',image:img('keyboard-magma.jpg'),price:459.90,oldPrice:559.90,rating:4.8,reviews:214,brand:'Redline',tag:'NOVO',description:'Teclado mecânico com RGB individual e teclas PBT.',specs:['Switch linear','RGB por tecla','USB-C']},
+ {id:'hs-nova-rgb',name:'Nova RGB 7.1',category:'headsets',image:img('headset-premium.jpg'),price:479.90,rating:4.7,reviews:190,brand:'NovaTech',tag:'NOVO',description:'Headset com iluminação RGB, áudio envolvente e microfone ajustável.',specs:['Drivers 50 mm','Microfone ajustável','USB']},
+ {id:'mp-redline-xl',name:'Redline Arena XL',category:'mousepads',image:img('mousepad-redline.jpg'),price:149.90,rating:4.8,reviews:301,brand:'Redline',description:'Mousepad amplo com base aderente e acabamento reforçado.',specs:['900 × 400 mm','Bordas costuradas','Base emborrachada']},
+ {id:'ms-ghost-white',name:'Ghost White Wireless',category:'mouses',image:img('mouse-black.jpg'),filter:'grayscale(1) brightness(1.5)',price:379.90,rating:4.7,reviews:112,brand:'Vortex',description:'Mouse sem fio com acabamento claro ilustrativo.',specs:['Conexão 2.4 GHz','Sensor óptico','USB-C']}
+)
+
 PRODUCTS.forEach((p) => { p.brand ??= 'Redline'; p.description ??= `${p.name}: periférico gamer desenvolvido para elevar a precisão, o conforto e a imersão do seu setup.`; p.specs ??= ['Construção premium', 'Compatível com PC', 'Garantia demonstrativa de 12 meses'] })
 
 export const ALL_PRODUCTS = [...HERO_VARIANTS, ...PRODUCTS]

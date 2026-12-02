@@ -7,12 +7,15 @@ const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 export default function ProductsSection({ category, onCategory, sort, onSort, query, onSearch }) {
   const [brand,setBrand] = useState('todas')
+  const [minPrice,setMinPrice] = useState('0')
+  const [visibleCount,setVisibleCount] = useState(12)
   const [maxPrice,setMaxPrice] = useState('todos')
   const [minRating,setMinRating] = useState('todas')
   const list = useMemo(() => {
     let items = PRODUCTS.filter((p) => !p.hidden)
     if (category !== 'todos') items = items.filter((p) => p.category === category)
     if (brand !== 'todas') items = items.filter((p) => p.brand === brand)
+    items = items.filter(p => p.price >= Number(minPrice))
     if (maxPrice !== 'todos') items = items.filter((p) => p.price <= Number(maxPrice))
     if (minRating !== 'todas') items = items.filter((p) => p.rating >= Number(minRating))
     if (query.trim()) {
@@ -24,9 +27,10 @@ export default function ProductsSection({ category, onCategory, sort, onSort, qu
     const sorted = [...items]
     if (sort === 'menor') sorted.sort((a, b) => a.price - b.price)
     if (sort === 'maior') sorted.sort((a, b) => b.price - a.price)
+    if (sort === 'vendidos') sorted.sort((a,b) => b.reviews-a.reviews)
     if (sort === 'avaliacao') sorted.sort((a, b) => b.rating - a.rating)
     return sorted
-  }, [category, sort, query, brand, maxPrice, minRating])
+  }, [category, sort, query, brand, maxPrice, minRating, minPrice])
 
   return (
     <section className="section" id="produtos">
@@ -43,6 +47,7 @@ export default function ProductsSection({ category, onCategory, sort, onSort, qu
               <option value="relevancia">Relevância</option>
               <option value="menor">Menor preço</option>
               <option value="maior">Maior preço</option>
+              <option value="vendidos">Mais vendidos (popularidade)</option>
               <option value="avaliacao">Melhor avaliação</option>
             </select>
           </label>
@@ -58,9 +63,10 @@ export default function ProductsSection({ category, onCategory, sort, onSort, qu
 
         <div className="catalog-filters">
           <label>MARCA<select value={brand} onChange={e=>setBrand(e.target.value)}><option value="todas">Todas as marcas</option><option>Redline</option><option>Vortex</option><option>NovaTech</option><option>HyperCore</option><option>Pulse</option></select></label>
-          <label>PREÇO MÁXIMO<select value={maxPrice} onChange={e=>setMaxPrice(e.target.value)}><option value="todos">Qualquer preço</option><option value="200">Até R$ 200</option><option value="400">Até R$ 400</option><option value="700">Até R$ 700</option><option value="1000">Até R$ 1.000</option></select></label>
+          <label>PREÇO MÍNIMO<select value={minPrice} onChange={e=>setMinPrice(e.target.value)}><option value="0">Qualquer preço</option><option value="100">R$ 100</option><option value="300">R$ 300</option><option value="500">R$ 500</option></select></label><label>PREÇO MÁXIMO<select value={maxPrice} onChange={e=>setMaxPrice(e.target.value)}><option value="todos">Qualquer preço</option><option value="200">Até R$ 200</option><option value="400">Até R$ 400</option><option value="700">Até R$ 700</option><option value="1000">Até R$ 1.000</option></select></label>
           <label>AVALIAÇÃO<select value={minRating} onChange={e=>setMinRating(e.target.value)}><option value="todas">Todas</option><option value="4.5">4,5 estrelas ou mais</option><option value="4.8">4,8 estrelas ou mais</option></select></label>
-        </div>
+        <button className="link-btn" onClick={()=>{setBrand('todas');setMinPrice('0');setMaxPrice('todos');setMinRating('todas');onSearch('');onCategory('todos');onSort('relevancia');setVisibleCount(12)}}>Limpar filtros</button></div>
+        <p className="catalog-count" aria-live="polite">{list.length} produtos encontrados</p>
 
         {query.trim() && (
           <p className="results-note">
@@ -70,8 +76,8 @@ export default function ProductsSection({ category, onCategory, sort, onSort, qu
         )}
 
         {list.length ? (
-          <div className="grid">
-            {list.map((p, i) => (
+          <div className="grid catalog-grid" key={JSON.stringify([category, sort, query, brand, maxPrice, minRating, minPrice])}>
+            {list.slice(0,visibleCount).map((p, i) => (
               <ProductCard key={p.id} product={p} style={{ '--i': i % 8 }} />
             ))}
           </div>
@@ -83,6 +89,7 @@ export default function ProductsSection({ category, onCategory, sort, onSort, qu
             <button className="btn btn--sm" onClick={() => { onSearch(''); onCategory('todos') }}>VER TODOS</button>
           </div>
         )}
+        {list.length>visibleCount&&<div className="catalog-more"><button className="btn btn--outline" onClick={()=>setVisibleCount(v=>v+12)}>VER MAIS PRODUTOS · {list.length-visibleCount} restantes</button></div>}
       </div>
     </section>
   )

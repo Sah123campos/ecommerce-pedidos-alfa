@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
 import ProductsSection from './components/ProductsSection.jsx'
@@ -22,13 +22,30 @@ export default function App() {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState('home')
   const [checkout, setCheckout] = useState(false)
+  const [leaving, setLeaving] = useState(false)
+  const transitionTimer = useRef(null)
+  useEffect(() => () => clearTimeout(transitionTimer.current), [])
+  const changePage = (next) => {
+    clearTimeout(transitionTimer.current)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setLeaving(false); setCheckout(next); return }
+    setLeaving(true)
+    transitionTimer.current = setTimeout(() => { setCheckout(next); setLeaving(false) }, 150)
+  }
   const { openDrawer } = useShop()
+  useEffect(()=>{window.scrollTo({top:0,behavior:'instant'})},[checkout])
+  useEffect(()=>{
+    if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+    const nodes=[...document.querySelectorAll('main > section:not(.hero), main > section .section__head')]
+    const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('reveal-in');observer.unobserve(e.target)}}),{threshold:.06})
+    nodes.forEach(n=>{n.classList.add('reveal-ready');observer.observe(n)})
+    return()=>observer.disconnect()
+  },[checkout])
 
   const scrollTo = (id) => {
     const el = id === 'home' ? document.body : document.getElementById(id)
     if (!el) return
     const top = id === 'home' ? 0 : el.getBoundingClientRect().top + window.scrollY - 72
-    window.scrollTo({ top, behavior: 'smooth' })
+    window.scrollTo({ top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
   }
 
   const navigate = useCallback((target) => {
@@ -46,19 +63,21 @@ export default function App() {
 
   return (
     <>
+      <div className={`page-shell ${leaving ? 'page-shell--exit' : ''}`} key={checkout ? 'checkout' : 'store'}>
       {!checkout && <Navbar active={active} onNavigate={navigate} query={query} onSearch={(q) => { setQuery(q); if (q) setCategory('todos') }} />}
-      {checkout ? <Checkout onBack={() => setCheckout(false)} /> : <>
+      {checkout ? <Checkout onBack={() => changePage(false)} /> : <>
         <main>
-          <Hero />
+          <Hero onBrowse={()=>navigate('produtos')} />
+          <Categories onSelect={navigate} />
           <ProductsSection category={category} onCategory={setCategory} sort={sort} onSort={setSort} query={query} onSearch={setQuery} />
           <Collections />
-          <Categories onSelect={navigate} />
           <Deals />
           <ExperienceSections />
         </main>
         <Footer onNavigate={navigate} />
       </>}
-      <CartDrawer onCheckout={() => { openDrawer(null); setCheckout(true) }} />
+      </div>
+      <CartDrawer onCheckout={() => { openDrawer(null); changePage(true) }} />
       <FavoritesDrawer />
       <Toast />
       <ProductModal />

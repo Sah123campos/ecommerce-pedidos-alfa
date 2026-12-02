@@ -8,7 +8,10 @@ import ProductImage from './ProductImage.jsx'
 const FREE_SHIPPING = 299
 
 export default function CartDrawer({ onCheckout }) {
-  const { drawer, closeDrawer, cartItems, cartTotal, cartCount, setQty, removeFromCart, clearCart, notify } = useShop()
+  const { drawer, closeDrawer, cartItems, cartTotal, cartCount, setQty, removeFromCart, clearCart, notify, couponOn, setCouponOn } = useShop()
+  const [coupon,setCoupon] = useState('')
+  const shipping = cartTotal>=FREE_SHIPPING?0:19.90
+  const total = cartTotal + shipping - (couponOn?cartTotal*.1:0)
   const [cep,setCep] = useState('')
   const [freight,setFreight] = useState(null)
   const missing = Math.max(0, FREE_SHIPPING - cartTotal)
@@ -24,9 +27,11 @@ export default function CartDrawer({ onCheckout }) {
       footer={
         cartItems.length > 0 && (
           <>
-            <div className="cart-freight"><label htmlFor="cart-cep">CALCULAR FRETE POR CEP</label><div><input id="cart-cep" value={cep} onChange={e=>{setCep(e.target.value);setFreight(null)}} placeholder="00000-000" maxLength={9}/><button onClick={()=>setFreight(cep.replace(/\D/g,'').length===8?(cartTotal>=FREE_SHIPPING?0:19.90):null)}>CALCULAR</button></div>{freight!==null&&<small>{freight===0?'Frete grátis para este pedido':`Frete estimado: ${brl(freight)}`}</small>}</div>
+            <div className="cart-freight"><label htmlFor="cart-cep">CALCULAR FRETE POR CEP</label><div><input id="cart-cep" value={cep} onChange={e=>{setCep(e.target.value);setFreight(null)}} placeholder="00000-000" maxLength={9}/><button onClick={()=>setFreight(cep.replace(/\D/g,'').length===8?(cartTotal>=FREE_SHIPPING?0:19.90):null)}>CALCULAR</button></div>{freight!==null&&<small>{shipping===0?'Frete grátis para este pedido':`Frete estimado: ${brl(shipping)}`}</small>}</div>
             <div className="drawer__total"><span>Subtotal</span><strong>{brl(cartTotal)}</strong></div>
-            <small>ou 10x de {brl(cartTotal / 10)} sem juros</small>
+            <div className="coupon-field"><input aria-label="Cupom" value={coupon} onChange={e=>setCoupon(e.target.value)} placeholder="Cupom REDLINE10"/><button onClick={()=>{const ok=coupon.trim().toUpperCase()==='REDLINE10';setCouponOn(ok);notify(ok?'Cupom aplicado':'Cupom inválido')}}>APLICAR</button></div>
+            {couponOn&&<small className="coupon-ok">Desconto de 10% aplicado</small>}
+            <div className="drawer__total"><span>Total estimado</span><strong>{brl(total)}</strong></div><small>ou 10x de {brl(total / 10)} sem juros · frete simulado</small>
             <button className="btn btn--block" onClick={onCheckout}>FINALIZAR COMPRA</button>
             <button className="link-btn" onClick={clearCart}>Esvaziar carrinho</button>
           </>

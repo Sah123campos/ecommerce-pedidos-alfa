@@ -1,14 +1,19 @@
 import { useEffect, useState } from 'react'
-import { ShoppingCart, Zap } from 'lucide-react'
-import { HERO_VARIANTS, brl, discountOf } from '../data/products.js'
+import { ShoppingCart, Zap, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
+import { HERO_VARIANTS, PRODUCTS, brl, discountOf } from '../data/products.js'
 import { useShop } from '../context/ShopContext.jsx'
 import Rating from './Rating.jsx'
 
-export default function Hero() {
+const SLIDES = [...HERO_VARIANTS, PRODUCTS.find(p=>p.id==='ms-viper-x'), PRODUCTS.find(p=>p.id==='hs-pro-x')].filter(Boolean)
+
+export default function Hero({onBrowse}) {
   const { addToCart } = useShop()
   const [idx, setIdx] = useState(0)
-  const v = HERO_VARIANTS[idx]
-  useEffect(() => { const t = setInterval(() => setIdx(i => (i + 1) % HERO_VARIANTS.length), 6500); return () => clearInterval(t) }, [])
+  const [paused,setPaused] = useState(false)
+  const v = SLIDES[idx]
+  const keyboard = v.category==='teclados'
+  const move = n=>setIdx(i=>(i+n+SLIDES.length)%SLIDES.length)
+  useEffect(() => { if(paused||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return; const t = setInterval(() => setIdx(i => (i + 1) % SLIDES.length), 8500); return () => clearInterval(t) }, [paused])
 
   return (
     <section className="hero" id="home">
@@ -21,26 +26,24 @@ export default function Hero() {
       </div>
 
       <div className="container hero__inner">
-        <div className="hero__copy">
-          <span className="eyebrow"><Zap size={14} /> NOVA COLEÇÃO · SÉRIE MAGMA</span>
+        <div className="hero__copy" key={v.id}>
+          <span className="eyebrow"><Zap size={14} /> {keyboard?'NOVA COLEÇÃO · SÉRIE MAGMA':'DESTAQUE · PERFORMANCE'}</span>
           <h1 className="hero__title">
-            ELEVE SEU
-            <br />
-            <span>SETUP.</span>
+            {keyboard?'ELEVE SEU':v.category==='mouses'?'DOMINE O':'OUÇA CADA'}<br /><span>{keyboard?'SETUP.':v.category==='mouses'?'JOGO.':'DETALHE.'}</span>
           </h1>
           <p className="hero__lead">
-            <strong>{v.name}</strong> — teclado mecânico 65% hot-swap, keycaps PBT dye-sub e
-            resposta em 1 ms. Tecnologia para seu desempenho. Feito para quem joga no limite.
+            <strong>{v.name}</strong> — {keyboard?'teclado mecânico 65% hot-swap, keycaps PBT e resposta em 1 ms.':v.description} Tecnologia para seu desempenho.
           </p>
 
           <div className="hero__price" key={v.id}>
-            <span className="hero__old">{brl(v.oldPrice)}</span>
+            {v.oldPrice&&<span className="hero__old">{brl(v.oldPrice)}</span>}
             <span className="hero__now">{brl(v.price)}</span>
-            <span className="hero__off">-{discountOf(v)}%</span>
+            {v.oldPrice&&<span className="hero__off">-{discountOf(v)}%</span>}
           </div>
+          <button className="link-btn hero-browse" onClick={onBrowse}>Explorar catálogo →</button>
           <Rating value={v.rating} reviews={v.reviews} />
 
-          <div className="hero__variants" role="radiogroup" aria-label="Modelo">
+          {keyboard&&<div className="hero__variants" role="radiogroup" aria-label="Modelo">
             <span className="hero__variants-label">MODELO</span>
             {HERO_VARIANTS.map((o, i) => (
               <button
@@ -55,7 +58,7 @@ export default function Hero() {
                 {o.variant}
               </button>
             ))}
-          </div>
+          </div>}
 
           <div className="hero__cta">
             <button className="btn" onClick={() => addToCart(v.id)}>
@@ -71,10 +74,10 @@ export default function Hero() {
           <div className="hero__product" key={v.id}>
             <img src={v.image} alt={v.name} style={{ filter: v.filter !== 'none' ? v.filter : undefined }} />
           </div>
-          <span className="hero__chip hero__chip--a">Hot-swap<br /><b>5 pinos</b></span>
+          {keyboard&&<><span className="hero__chip hero__chip--a">Hot-swap<br /><b>5 pinos</b></span>
           <span className="hero__chip hero__chip--b">Polling<br /><b>1000 Hz</b></span>
-          <span className="hero__chip hero__chip--c">Keycaps<br /><b>PBT</b></span>
-          <div className="hero__dots" aria-label="Navegação do banner">{HERO_VARIANTS.map((item,i)=><button key={item.id} className={i===idx?'active':''} onClick={()=>setIdx(i)} aria-label={`Banner ${i+1}`}/>)}</div>
+          <span className="hero__chip hero__chip--c">Keycaps<br /><b>PBT</b></span></>}
+          <div className="hero__dots" aria-label="Navegação do banner">{SLIDES.map((item,i)=><button key={item.id} className={i===idx?'active':''} onClick={()=>setIdx(i)} aria-label={`Banner ${i+1}`} aria-current={i===idx}/>)}</div><div className="hero-controls"><button className="icon-btn" onClick={()=>move(-1)} aria-label="Banner anterior"><ChevronLeft/></button><button className="icon-btn" onClick={()=>setPaused(p=>!p)} aria-label={paused?'Reproduzir carrossel':'Pausar carrossel'}>{paused?<Play size={18}/>:<Pause size={18}/>}</button><button className="icon-btn" onClick={()=>move(1)} aria-label="Próximo banner"><ChevronRight/></button></div>
         </div>
       </div>
 

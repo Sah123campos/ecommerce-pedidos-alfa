@@ -9,6 +9,8 @@ const LINKS = [
   { id: 'teclados', label: 'TECLADOS' },
   { id: 'mouses', label: 'MOUSES' },
   { id: 'headsets', label: 'HEADSETS' },
+  { id: 'mousepads', label: 'MOUSEPADS' },
+  { id: 'microfones', label: 'MICROFONES' },
   { id: 'acessorios', label: 'ACESSÓRIOS' },
   { id: 'promocoes', label: 'PROMOÇÕES' },
 ]
@@ -70,16 +72,16 @@ export default function Navbar({ active, onNavigate, query, onSearch }) {
           <button className="icon-btn" onClick={() => setSearching((s) => !s)} aria-label="Pesquisar">
             <Search size={20} />
           </button>
-          <button className="icon-btn nav__hide-sm" onClick={() => openDrawer('favorites')} aria-label="Favoritos">
-            <Heart size={20} />
-            {favorites.length > 0 && <span className="badge badge--ghost">{favorites.length}</span>}
+          <button className="icon-btn" onClick={() => openDrawer('favorites')} aria-label={`Favoritos, ${favorites.length} itens`}>
+            <Heart key={`favorite-icon-${favorites.length}`} className="nav-feedback" size={20} />
+            {favorites.length > 0 && <span className="badge badge--ghost" key={`favorite-count-${favorites.length}`}>{favorites.length}</span>}
           </button>
           <button className="icon-btn nav__hide-sm" onClick={() => notify('Área do cliente em breve (simulação)')} aria-label="Perfil">
             <User size={20} />
           </button>
           <button className="icon-btn" onClick={() => openDrawer('cart')} aria-label={`Carrinho, ${cartCount} itens`}>
-            <ShoppingCart size={20} />
-            {cartCount > 0 && <span className="badge" key={cartCount}>{cartCount}</span>}
+            <ShoppingCart key={`cart-icon-${cartCount}`} className="nav-feedback" size={20} />
+            {cartCount > 0 && <span className="badge" key={`cart-count-${cartCount}`}>{cartCount}</span>}
           </button>
         </div>
       </div>
@@ -101,7 +103,7 @@ export default function Navbar({ active, onNavigate, query, onSearch }) {
             </button>
           )}
           <button type="submit" className="btn btn--sm" tabIndex={searching ? 0 : -1}>BUSCAR</button>
-          {searching && suggestions.length > 0 && <div className="search-suggestions">{suggestions.map(p=><button type="button" key={p.id} onClick={()=>{onSearch(p.name);onNavigate('produtos');setSearching(false)}}><span>{p.name}</span><small>{p.category}</small></button>)}</div>}
+          {searching && suggestions.length > 0 && <div className="search-suggestions">{suggestions.map(p=><button type="button" key={p.id} onClick={()=>{onSearch(p.name);onNavigate('produtos');setSearching(false)}}><img src={p.image} alt=""/><span>{p.name}</span><small>{p.category}</small></button>)}</div>}
         </form>
       </div>
     </header>
