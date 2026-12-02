@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api } from '../api.js'
+import { api, MissingStoreApiError } from '../api.js'
 import { useShop } from '../context/ShopContext.jsx'
 import { CATEGORIES } from '../data/products.js'
 import Drawer from './Drawer.jsx'
@@ -16,6 +16,7 @@ export default function AccountDrawer() {
 function AccountPanel({ onProduct }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [missingApi, setMissingApi] = useState(false)
   const [pending, setPending] = useState(false)
   const [registering, setRegistering] = useState(false)
   const [error, setError] = useState('')
@@ -26,7 +27,10 @@ function AccountPanel({ onProduct }) {
     api('session').then(({ user }) => {
       if (active) setUser(user)
     }).catch(err => {
-      if (active) setError(err.message)
+      if (active) {
+        if (err instanceof MissingStoreApiError) setMissingApi(true)
+        else setError(err.message)
+      }
     }).finally(() => {
       if (active) setLoading(false)
     })
@@ -70,6 +74,15 @@ function AccountPanel({ onProduct }) {
 
   if (loading) return <p role="status">Carregando sua conta…</p>
 
+  if (missingApi) {
+    return <section className="account-panel">
+      <h3>Login indisponível nesta versão</h3>
+      <p className="account-alert" role="status">
+        O GitHub Pages hospeda a vitrine da loja. Para entrar, criar conta ou gerenciar produtos, abra a versão da loja conectada ao servidor Node.js.
+      </p>
+    </section>
+  }
+
   return <section className="account-panel">
     {user ? <>
       <h3>{user.name}</h3>
@@ -110,7 +123,7 @@ function AccountPanel({ onProduct }) {
         setError('')
       }}>{registering ? 'JÁ TENHO CONTA' : 'CRIAR CONTA'}</button>
     </>}
-    {error && <p className="field-error" role="alert">{error}</p>}
+    {error && <p className="account-alert" role="alert">{error}</p>}
     {notice && <p role="status">{notice}</p>}
   </section>
 }

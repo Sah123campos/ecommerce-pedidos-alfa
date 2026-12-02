@@ -97,6 +97,19 @@
 .account-panel h3 {
   margin: 0;
 }
+.account-panel .checkout-fields label,
+.account-panel .checkout-hint {
+  color: #edf3fc;
+}
+.account-alert {
+  padding: .75rem;
+  border: 1px solid #e4a49d;
+  border-radius: 8px;
+  background: #302434;
+  color: #ffe3df;
+  font-size: .875rem;
+  line-height: 1.5;
+}
 .demo-qr-image {
   width: 160px;
   height: 160px;
