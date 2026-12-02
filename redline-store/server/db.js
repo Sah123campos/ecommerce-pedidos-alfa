@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 
-const filename = resolve(process.env.REDLINE_DB || '.data/store.sqlite')
+export const filename = resolve(process.env.REDLINE_DB || '.data/store.sqlite')
 mkdirSync(dirname(filename), { recursive: true, mode: 0o700 })
 export const db = new DatabaseSync(filename)
 db.exec(`

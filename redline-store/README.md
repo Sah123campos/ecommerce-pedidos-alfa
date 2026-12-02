@@ -26,7 +26,9 @@ npm run admin -- admin@example.com
 
 Reabra **Minha conta** para carregar o perfil atualizado. Em **Cadastrar produto**, preencha os campos e salve. O item fica disponível no catálogo, na busca, nos favoritos e no carrinho.
 
-Para hospedar o servidor, use armazenamento persistente para `REDLINE_DB` e HTTPS com `REDLINE_SECURE_COOKIE=1`.
+Ao cadastrar um produto, arraste uma foto ou clique para selecionar um arquivo JPG, PNG ou WebP de até 10 MB. A prévia mostra a foto antes de salvar. O upload é opcional: sem foto, a loja usa a imagem da categoria. Imagens que já usavam URL continuam disponíveis.
+
+As fotos enviadas são convertidas para WebP, com até 1.200 px no lado maior, e ficam na pasta `product-images` ao lado do banco SQLite. Para hospedar a loja ou fazer backup, mantenha essa pasta junto ao arquivo do banco. Use HTTPS com `REDLINE_SECURE_COOKIE=1` na hospedagem.
 
 ## O que foi ampliado
 

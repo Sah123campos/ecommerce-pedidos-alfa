@@ -1,10 +1,14 @@
 import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto'
-import { resolve } from 'node:path'
+import { mkdir, unlink, writeFile } from 'node:fs/promises'
+import { dirname, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import express from 'express'
 import { rateLimit } from 'express-rate-limit'
-import { db } from './db.js'
+import sharp from 'sharp'
+import { db, filename } from './db.js'
 
+const basePath = '/ecommerce-pedidos-alfa'
+const imageDir = resolve(dirname(filename), 'product-images')
 const app = express()
 const api = express.Router()
 const deriveKey = promisify(scrypt)
@@ -25,7 +29,8 @@ api.use((req, res, next) => {
   }
   next()
 })
-api.use(express.json({ limit: '12kb' }))
+const standardJson = express.json({ limit: '12kb' })
+const productJson = express.json({ limit: '2mb' })
 
 const limitAuth = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -56,7 +61,7 @@ function getUser(req) {
 
 api.get('/session', (req, res) => res.json({ user: getUser(req) }))
 
-api.post('/register', limitAuth, async (req, res) => {
+api.post('/register', limitAuth, standardJson, async (req, res) => {
   const name = trim(req.body?.name)
   const email = trim(req.body?.email).toLowerCase()
   const password = req.body?.password
@@ -76,7 +81,7 @@ api.post('/register', limitAuth, async (req, res) => {
   res.status(201).json({ user })
 })
 
-api.post('/login', limitAuth, async (req, res) => {
+api.post('/login', limitAuth, standardJson, async (req, res) => {
   const email = trim(req.body?.email).toLowerCase()
   const password = req.body?.password
   if (email.length > 254 || typeof password !== 'string' || password.length > 128) {
@@ -92,7 +97,7 @@ api.post('/login', limitAuth, async (req, res) => {
   res.json({ user: publicUser(user) })
 })
 
-api.post('/logout', (req, res) => {
+api.post('/logout', standardJson, (req, res) => {
   const token = sessionToken(req)
   if (token) db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(hashToken(token))
   res.clearCookie('redline_session', cookie).json({ user: null })
@@ -103,16 +108,19 @@ api.get('/products', (_req, res) => {
   res.json({ products: db.prepare(`SELECT ${productFields} FROM products ORDER BY rowid DESC`).all() })
 })
 
-api.post('/products', (req, res) => {
+api.post('/products', (req, res, next) => {
   const user = getUser(req)
   if (!user) return res.status(401).json({ error: 'Entre na sua conta.' })
   if (user.role !== 'admin') return res.status(403).json({ error: 'Apenas administradores podem cadastrar produtos.' })
 
+  next()
+}, productJson, async (req, res) => {
   const name = trim(req.body?.name)
   const category = trim(req.body?.category)
   const brand = trim(req.body?.brand)
   const description = trim(req.body?.description)
-  const image = trim(req.body?.image)
+  let image = trim(req.body?.image)
+  const photo = req.body?.photo
   const price = trim(req.body?.price).replace(',', '.')
   const imageUrl = URL.parse(image)
   if (!name || name.length > 120 || !categoryIds.has(category) || !brand || brand.length > 80
@@ -122,10 +130,36 @@ api.post('/products', (req, res) => {
     return res.status(400).json({ error: 'Revise nome, marca, categoria, preço e URL HTTPS da imagem.' })
   }
 
-  const product = db.prepare(`
+  const id = randomUUID()
+  let file
+  if (photo !== undefined && photo !== '') {
+    const encoded = typeof photo === 'string' && /^data:image\/webp;base64,([A-Za-z0-9+/]+={0,2})$/.exec(photo)
+    if (!encoded || image) return res.status(400).json({ error: 'Selecione uma única imagem válida.' })
+
+    let optimized
+    try {
+      const source = sharp(Buffer.from(encoded[1], 'base64'), { limitInputPixels: 1200 * 1200 })
+      if ((await source.metadata()).format !== 'webp') throw new Error()
+      optimized = await source.resize(1200, 1200, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer()
+    } catch {
+      return res.status(400).json({ error: 'Não foi possível processar a imagem enviada.' })
+    }
+    await mkdir(imageDir, { recursive: true })
+    file = resolve(imageDir, `${id}.webp`)
+    await writeFile(file, optimized, { flag: 'wx' })
+    image = `${basePath}/api/product-images/${id}.webp`
+  }
+
+  let product
+  try {
+    product = db.prepare(`
     INSERT INTO products (id, name, category, brand, description, image, price_cents)
     VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING ${productFields}
-  `).get(randomUUID(), name, category, brand, description, image, Math.round(Number(price) * 100))
+    `).get(id, name, category, brand, description, image, Math.round(Number(price) * 100))
+  } catch (error) {
+    if (file) await unlink(file).catch(cleanupError => console.error(cleanupError))
+    throw error
+  }
   res.status(201).json({ product })
 })
 
@@ -138,8 +172,14 @@ api.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'Não foi possível concluir a operação.' })
 })
 
-app.use('/ecommerce-pedidos-alfa/api', api)
-app.use('/ecommerce-pedidos-alfa', express.static(resolve('dist')))
+app.use(`${basePath}/api/product-images`, express.static(imageDir, {
+  immutable: true,
+  maxAge: '1y',
+  index: false,
+  setHeaders: res => res.set('X-Content-Type-Options', 'nosniff'),
+}))
+app.use(`${basePath}/api`, api)
+app.use(basePath, express.static(resolve('dist')))
 app.get('/', (_req, res) => res.redirect('/ecommerce-pedidos-alfa/'))
 const port = Number(process.env.PORT || 3001)
 app.listen(port, process.env.HOST || '127.0.0.1', () => {
