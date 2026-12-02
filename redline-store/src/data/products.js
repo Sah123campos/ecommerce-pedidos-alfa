@@ -1,4 +1,4 @@
-const img = (f) => `${import.meta.env.BASE_URL}images/${f}`
+const img = (f) => `${(import.meta.env?.BASE_URL ?? '/')}images/${f}`
 
 export const CATEGORIES = [
   { id: 'teclados', label: 'Teclados mecânicos', short: 'Teclados', image: img('keyboard.jpg'), position: '62% 50%' },

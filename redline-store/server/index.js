@@ -4,6 +4,7 @@ import { promisify } from 'node:util'
 import express from 'express'
 import { rateLimit } from 'express-rate-limit'
 import { db, filename } from './db.js'
+import { checkout } from './checkout.js'
 
 const app = express()
 const api = express.Router()
@@ -25,6 +26,7 @@ api.use((req, res, next) => {
   }
   next()
 })
+api.post('/checkout', express.json({ limit: '256kb' }), checkout)
 api.use(express.json({ limit: '12kb' }))
 
 const limitAuth = rateLimit({
