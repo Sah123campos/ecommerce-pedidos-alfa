@@ -3,7 +3,6 @@ import { api, MissingStoreApiError } from '../api.js'
 import { useShop } from '../context/ShopContext.jsx'
 import { CATEGORIES } from '../data/products.js'
 import Drawer from './Drawer.jsx'
-import ProductPhoto from './ProductPhoto.jsx'
 
 export default function AccountDrawer() {
   const { drawer, closeDrawer, addCatalogProduct } = useShop()
@@ -21,8 +20,6 @@ function AccountPanel({ onProduct }) {
   const [pending, setPending] = useState(false)
   const [registering, setRegistering] = useState(false)
   const [error, setError] = useState('')
-  const [photo, setPhoto] = useState('')
-  const [preparingPhoto, setPreparingPhoto] = useState(false)
   const [notice, setNotice] = useState('')
 
   useEffect(() => {
@@ -65,14 +62,12 @@ function AccountPanel({ onProduct }) {
 
   function createProduct(event) {
     event.preventDefault()
-    if (pending || preparingPhoto) return
     const form = event.currentTarget
     const values = Object.fromEntries(new FormData(form))
     action(async () => {
-      const { product } = await api('products', { ...values, photo })
+      const { product } = await api('products', values)
       onProduct(product)
       form.reset()
-      setPhoto('')
       setNotice('Produto cadastrado e disponível na loja.')
     })
   }
@@ -95,8 +90,6 @@ function AccountPanel({ onProduct }) {
       <button className="btn btn--outline btn--sm" disabled={pending} onClick={() => action(async () => {
         await api('logout', {})
         setUser(null)
-        setPhoto('')
-        setPreparingPhoto(false)
       })}>SAIR DA CONTA</button>
       {user.role === 'admin' && <>
         <h3>Cadastrar produto</h3>
@@ -109,9 +102,9 @@ function AccountPanel({ onProduct }) {
               {CATEGORIES.map(category => <option key={category.id} value={category.id}>{category.short}</option>)}
             </select></label>
             <label className="wide">Descrição<input name="description" maxLength={1000} /></label>
-            <ProductPhoto photo={photo} onPhoto={setPhoto} onError={setError} busy={preparingPhoto} onBusy={setPreparingPhoto} />
+            <label className="wide">URL HTTPS da imagem (opcional)<input name="image" type="url" maxLength={1000} /></label>
           </fieldset>
-          <button className="btn" disabled={pending || preparingPhoto}>CADASTRAR PRODUTO</button>
+          <button className="btn" disabled={pending}>CADASTRAR PRODUTO</button>
         </form>
       </>}
     </> : <>
