@@ -114,18 +114,22 @@ api.post('/products', (req, res) => {
   const description = trim(req.body?.description)
   const image = trim(req.body?.image)
   const price = trim(req.body?.price).replace(',', '.')
+  const priceCents = Math.round(Number(price) * 100)
+  if (!/^\d{1,6}(?:\.\d{1,2})?$/.test(price) || priceCents < 1) {
+    return res.status(400).json({ error: 'Informe um preço maior que zero, com até duas casas decimais.' })
+  }
+
   const imageUrl = URL.parse(image)
   if (!name || name.length > 120 || !categoryIds.has(category) || !brand || brand.length > 80
     || description.length > 1000 || image.length > 1000
-    || (image && (imageUrl?.protocol !== 'https:' || imageUrl.username || imageUrl.password))
-    || !/^\d{1,6}(?:\.\d{1,2})?$/.test(price) || Number(price) <= 0) {
+    || (image && (imageUrl?.protocol !== 'https:' || imageUrl.username || imageUrl.password))) {
     return res.status(400).json({ error: 'Revise nome, marca, categoria, preço e URL HTTPS da imagem.' })
   }
 
   const product = db.prepare(`
     INSERT INTO products (id, name, category, brand, description, image, price_cents)
     VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING ${productFields}
-  `).get(randomUUID(), name, category, brand, description, image, Math.round(Number(price) * 100))
+  `).get(randomUUID(), name, category, brand, description, image, priceCents)
   res.status(201).json({ product })
 })
 

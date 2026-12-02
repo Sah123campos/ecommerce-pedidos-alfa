@@ -97,7 +97,7 @@ function AccountPanel({ onProduct }) {
           <fieldset className="checkout-fields" disabled={pending}>
             <label className="wide">Nome<input name="name" required maxLength={120} /></label>
             <label>Marca<input name="brand" required maxLength={80} /></label>
-            <label>Preço (R$)<input name="price" inputMode="decimal" required pattern="[0-9]{1,6}([.,][0-9]{1,2})?" placeholder="149,90" /></label>
+            <label>Preço (R$)<input name="price" inputMode="decimal" required pattern="(?!0+(?:[.,]0{1,2})?$)[0-9]{1,6}(?:[.,][0-9]{1,2})?" title="Informe um preço maior que zero, com até duas casas decimais." placeholder="149,90" /></label>
             <label className="wide">Categoria<select name="category" required>
               {CATEGORIES.map(category => <option key={category.id} value={category.id}>{category.short}</option>)}
             </select></label>
