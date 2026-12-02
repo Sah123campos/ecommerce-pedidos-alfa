@@ -80,3 +80,24 @@
 .nav__actions .icon-btn > svg { grid-area: 1 / 1; flex-shrink: 0; }
 .nav__actions .icon-btn > .badge { position: absolute; z-index: 1; top: 1px; right: 1px; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .nav__actions .nav-feedback, .nav__actions .badge { animation: none !important; } }
+
+.account-panel {
+  display: grid;
+  gap: 1rem;
+}
+.account-panel form {
+  display: grid;
+  gap: .75rem;
+}
+.account-panel fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.account-panel h3 {
+  margin: 0;
+}
+.demo-qr-image {
+  width: 160px;
+  height: 160px;
+}

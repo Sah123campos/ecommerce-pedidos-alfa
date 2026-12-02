@@ -1,6 +1,7 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import useLocalStorage from '../hooks/useLocalStorage.js'
-import { getProduct } from '../data/products.js'
+import { ALL_PRODUCTS, CATEGORIES, PRODUCTS } from '../data/products.js'
+import { api } from '../api.js'
 
 const ShopContext = createContext(null)
 
@@ -11,6 +12,31 @@ export function ShopProvider({ children }) {
   const [drawer, setDrawer] = useState(null) // 'cart' | 'favorites' | null
   const [toast, setToast] = useState(null)
   const [detailProduct, setDetailProduct] = useState(null)
+
+  const [addedProducts, setAddedProducts] = useState([])
+  useEffect(() => {
+    let active = true
+    api('products').then(({ products }) => {
+      if (active) setAddedProducts(current => [
+        ...current,
+        ...products.filter(product => !current.some(item => item.id === product.id)),
+      ])
+    }).catch(() => { /* The built-in catalog works on static hosting. */ })
+    return () => { active = false }
+  }, [])
+
+  const addCatalogProduct = useCallback(product => {
+    setAddedProducts(current => [product, ...current.filter(item => item.id !== product.id)])
+  }, [])
+  const customCatalog = useMemo(() => addedProducts.map(product => ({
+    ...product,
+    image: product.image || CATEGORIES.find(category => category.id === product.category)?.image,
+    rating: 0,
+    reviews: 0,
+    tag: 'NOVO',
+  })), [addedProducts])
+  const catalog = useMemo(() => [...customCatalog, ...PRODUCTS], [customCatalog])
+  const byId = useMemo(() => new Map([...ALL_PRODUCTS, ...customCatalog].map(product => [product.id, product])), [customCatalog])
 
   const notify = useCallback((message) => {
     const id = Date.now()
@@ -25,11 +51,11 @@ export function ShopProvider({ children }) {
         if (found) return prev.map((i) => (i.id === id ? { ...i, qty: Math.min(i.qty + qty, 20) } : i))
         return [...prev, { id, qty }]
       })
-      const p = getProduct(id)
+      const p = byId.get(id)
       if (open) setDrawer('cart')
       else if (p) notify(`${p.name} adicionado ao carrinho`)
     },
-    [setCart, notify]
+    [setCart, notify, byId]
   )
 
   const setQty = useCallback(
@@ -51,15 +77,15 @@ export function ShopProvider({ children }) {
   )
 
   const cartItems = useMemo(
-    () => cart.map((i) => ({ ...i, product: getProduct(i.id) })).filter((i) => i.product),
-    [cart]
+    () => cart.map((i) => ({ ...i, product: byId.get(i.id) })).filter((i) => i.product),
+    [cart, byId]
   )
   const cartCount = cartItems.reduce((s, i) => s + i.qty, 0)
   const cartTotal = cartItems.reduce((s, i) => s + i.qty * i.product.price, 0)
 
   const value = {
     cartItems, cartCount, cartTotal, couponOn, setCouponOn, addToCart, setQty, removeFromCart, clearCart,
-    favorites, toggleFavorite,
+    favorites, toggleFavorite, catalog, byId, addCatalogProduct,
     drawer, openDrawer: setDrawer, closeDrawer: () => setDrawer(null),
     detailProduct, openProduct: setDetailProduct, closeProduct: () => setDetailProduct(null),
     toast, notify,

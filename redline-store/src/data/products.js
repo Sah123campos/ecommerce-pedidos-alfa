@@ -277,8 +277,6 @@ PRODUCTS.forEach((p) => { p.brand ??= 'Redline'; p.description ??= `${p.name}: p
 
 export const ALL_PRODUCTS = [...HERO_VARIANTS, ...PRODUCTS]
 
-export const getProduct = (id) => ALL_PRODUCTS.find((p) => p.id === id)
-
 export const categoryLabel = (id) =>
   CATEGORIES.find((c) => c.id === id)?.short ?? id
 
