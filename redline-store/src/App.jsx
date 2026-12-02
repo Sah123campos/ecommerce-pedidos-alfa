@@ -6,6 +6,7 @@ import Categories from './components/Categories.jsx'
 import Deals from './components/Deals.jsx'
 import Footer from './components/Footer.jsx'
 import CartDrawer from './components/CartDrawer.jsx'
+import AccountDrawer from './components/AccountDrawer.jsx'
 import FavoritesDrawer from './components/FavoritesDrawer.jsx'
 import Toast from './components/Toast.jsx'
 import ProductModal from './components/ProductModal.jsx'
@@ -79,6 +80,7 @@ export default function App() {
       </div>
       <CartDrawer onCheckout={() => { openDrawer(null); changePage(true) }} />
       <FavoritesDrawer />
+      <AccountDrawer />
       <Toast />
       <ProductModal />
     </>

@@ -1,18 +1,21 @@
 import { useMemo, useState } from 'react'
 import { SearchX, SlidersHorizontal, X } from 'lucide-react'
-import { CATEGORIES, PRODUCTS } from '../data/products.js'
+import { CATEGORIES } from '../data/products.js'
+import { useShop } from '../context/ShopContext.jsx'
 import ProductCard from './ProductCard.jsx'
 
 const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 export default function ProductsSection({ category, onCategory, sort, onSort, query, onSearch }) {
+  const { catalog } = useShop()
+  const brands = [...new Set(catalog.map(product => product.brand))].sort()
   const [brand,setBrand] = useState('todas')
   const [minPrice,setMinPrice] = useState('0')
   const [visibleCount,setVisibleCount] = useState(12)
   const [maxPrice,setMaxPrice] = useState('todos')
   const [minRating,setMinRating] = useState('todas')
   const list = useMemo(() => {
-    let items = PRODUCTS.filter((p) => !p.hidden)
+    let items = catalog.filter((p) => !p.hidden)
     if (category !== 'todos') items = items.filter((p) => p.category === category)
     if (brand !== 'todas') items = items.filter((p) => p.brand === brand)
     items = items.filter(p => p.price >= Number(minPrice))
@@ -30,7 +33,7 @@ export default function ProductsSection({ category, onCategory, sort, onSort, qu
     if (sort === 'vendidos') sorted.sort((a,b) => b.reviews-a.reviews)
     if (sort === 'avaliacao') sorted.sort((a, b) => b.rating - a.rating)
     return sorted
-  }, [category, sort, query, brand, maxPrice, minRating, minPrice])
+  }, [category, sort, query, brand, maxPrice, minRating, minPrice, catalog])
 
   return (
     <section className="section" id="produtos">
@@ -62,7 +65,7 @@ export default function ProductsSection({ category, onCategory, sort, onSort, qu
         </div>
 
         <div className="catalog-filters">
-          <label>MARCA<select value={brand} onChange={e=>setBrand(e.target.value)}><option value="todas">Todas as marcas</option><option>Redline</option><option>Vortex</option><option>NovaTech</option><option>HyperCore</option><option>Pulse</option></select></label>
+          <label>MARCA<select value={brand} onChange={e=>setBrand(e.target.value)}><option value="todas">Todas as marcas</option>{brands.map(value => <option key={value}>{value}</option>)}</select></label>
           <label>PREÇO MÍNIMO<select value={minPrice} onChange={e=>setMinPrice(e.target.value)}><option value="0">Qualquer preço</option><option value="100">R$ 100</option><option value="300">R$ 300</option><option value="500">R$ 500</option></select></label><label>PREÇO MÁXIMO<select value={maxPrice} onChange={e=>setMaxPrice(e.target.value)}><option value="todos">Qualquer preço</option><option value="200">Até R$ 200</option><option value="400">Até R$ 400</option><option value="700">Até R$ 700</option><option value="1000">Até R$ 1.000</option></select></label>
           <label>AVALIAÇÃO<select value={minRating} onChange={e=>setMinRating(e.target.value)}><option value="todas">Todas</option><option value="4.5">4,5 estrelas ou mais</option><option value="4.8">4,8 estrelas ou mais</option></select></label>
         <button className="link-btn" onClick={()=>{setBrand('todas');setMinPrice('0');setMaxPrice('todos');setMinRating('todas');onSearch('');onCategory('todos');onSort('relevancia');setVisibleCount(12)}}>Limpar filtros</button></div>
@@ -76,7 +79,7 @@ export default function ProductsSection({ category, onCategory, sort, onSort, qu
         )}
 
         {list.length ? (
-          <div className="grid catalog-grid" key={JSON.stringify([category, sort, query, brand, maxPrice, minRating, minPrice])}>
+          <div className="grid catalog-grid" key={JSON.stringify([category, sort, query, brand, maxPrice, minRating, minPrice, catalog])}>
             {list.slice(0,visibleCount).map((p, i) => (
               <ProductCard key={p.id} product={p} style={{ '--i': i % 8 }} />
             ))}

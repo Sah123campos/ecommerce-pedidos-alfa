@@ -146,7 +146,7 @@ body { background: var(--navy); }
 .payment-options button.selected { background:#dbe4ee; border-color:#557ba7; }
 .payment-options button:hover { transform:translateY(-2px); }
 .fake-payment,.review-address { background:#e6eaf0; color:var(--navy); }
-.copy-code code,.pix-timer { color:#405674; }
+.copy-code code { color:#405674; }
 .credit-card-preview { color:var(--cream); }
 .credit-card-preview>div:first-child { background:radial-gradient(circle at 90% 0%,#6a89b2,#14213d 65%); border-color:#8da9cd; }
 .credit-card-preview .card-back { background:#243b60; border-color:#8da9cd; }

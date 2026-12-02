@@ -1,12 +1,12 @@
 import { Heart, ShoppingCart, X } from 'lucide-react'
 import { useShop } from '../context/ShopContext.jsx'
-import { ALL_PRODUCTS, brl } from '../data/products.js'
+import { brl } from '../data/products.js'
 import Drawer from './Drawer.jsx'
 import ProductImage from './ProductImage.jsx'
 
 export default function FavoritesDrawer() {
-  const { drawer, closeDrawer, favorites, toggleFavorite, addToCart } = useShop()
-  const items = favorites.map((id) => ALL_PRODUCTS.find((p) => p.id === id)).filter(Boolean)
+  const { drawer, closeDrawer, favorites, toggleFavorite, addToCart, byId } = useShop()
+  const items = favorites.map((id) => byId.get(id)).filter(Boolean)
 
   return (
     <Drawer open={drawer === 'favorites'} title={`FAVORITOS${items.length ? ` (${items.length})` : ''}`} onClose={closeDrawer}>

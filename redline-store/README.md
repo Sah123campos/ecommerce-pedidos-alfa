@@ -4,10 +4,29 @@ Projeto React + Vite preservando a estrutura original do e-commerce.
 
 ## Executar localmente
 
+Use Node.js 24 ou mais recente. Na pasta `redline-store`:
+
 ```bash
-npm install
-npm run dev
+npm ci
+npm run build
+npm run server
 ```
+
+Abra `http://localhost:3001/ecommerce-pedidos-alfa/`. Para desenvolver com recarga automática, deixe o servidor na porta 3001 e rode `npm run dev` em outro terminal. A hospedagem estática oferece o catálogo padrão e o checkout demonstrativo. Contas e novos produtos exigem o servidor Node.js.
+
+## Contas e catálogo
+
+Em **Minha conta**, crie uma conta com nome, e-mail e senha de pelo menos 12 caracteres. O SQLite grava a conta e o hash da senha em `.data/store.sqlite`. Para escolher outro arquivo, use `REDLINE_DB` com o mesmo caminho no servidor e no comando de administração.
+
+Todo cadastro público cria uma conta de cliente. Para habilitar o painel de administração de uma conta já cadastrada e verificada pelo operador, rode no servidor:
+
+```bash
+npm run admin -- admin@example.com
+```
+
+Reabra **Minha conta** para carregar o perfil atualizado. Em **Cadastrar produto**, preencha os campos e salve. O item fica disponível no catálogo, na busca, nos favoritos e no carrinho.
+
+Para hospedar o servidor, use armazenamento persistente para `REDLINE_DB` e HTTPS com `REDLINE_SECURE_COOKIE=1`.
 
 ## O que foi ampliado
 
@@ -23,4 +42,4 @@ npm run dev
 
 ## Segurança da demonstração
 
-O checkout não processa pagamentos. Não informe dados reais de cartão. Os campos do cartão existem apenas na memória da tela e não são enviados ou gravados em `localStorage`. Os produtos, preços, avaliações, cupons, frete e confirmações são fictícios.
+O QR Code do Pix pode ser escaneado e contém somente o código demonstrativo exibido na tela. O checkout não processa pagamentos. Não informe dados reais de cartão. Os campos do cartão existem apenas na memória da tela e não são enviados ou gravados em `localStorage`. Os produtos, preços, avaliações, cupons, frete e confirmações são fictícios.

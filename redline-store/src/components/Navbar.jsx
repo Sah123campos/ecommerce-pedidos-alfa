@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Heart, Menu, Search, ShoppingCart, User, X } from 'lucide-react'
 import { useShop } from '../context/ShopContext.jsx'
 import Logo from './Logo.jsx'
-import { PRODUCTS } from '../data/products.js'
 
 const LINKS = [
   { id: 'home', label: 'HOME' },
@@ -16,12 +15,12 @@ const LINKS = [
 ]
 
 export default function Navbar({ active, onNavigate, query, onSearch }) {
-  const { cartCount, favorites, openDrawer, notify } = useShop()
+  const { cartCount, favorites, openDrawer, catalog } = useShop()
   const [menu, setMenu] = useState(false)
   const [searching, setSearching] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const inputRef = useRef(null)
-  const suggestions = query.trim() ? PRODUCTS.filter(p => p.name.toLowerCase().includes(query.toLowerCase()) || p.category.toLowerCase().includes(query.toLowerCase())).slice(0,5) : []
+  const suggestions = query.trim() ? catalog.filter(p => p.name.toLowerCase().includes(query.toLowerCase()) || p.category.toLowerCase().includes(query.toLowerCase())).slice(0,5) : []
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12)
@@ -76,7 +75,7 @@ export default function Navbar({ active, onNavigate, query, onSearch }) {
             <Heart key={`favorite-icon-${favorites.length}`} className="nav-feedback" size={20} />
             {favorites.length > 0 && <span className="badge badge--ghost" key={`favorite-count-${favorites.length}`}>{favorites.length}</span>}
           </button>
-          <button className="icon-btn nav__hide-sm" onClick={() => notify('Área do cliente em breve (simulação)')} aria-label="Perfil">
+          <button className="icon-btn" onClick={() => openDrawer('account')} aria-label="Minha conta">
             <User size={20} />
           </button>
           <button className="icon-btn" onClick={() => openDrawer('cart')} aria-label={`Carrinho, ${cartCount} itens`}>
