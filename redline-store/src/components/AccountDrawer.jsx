@@ -2,18 +2,20 @@ import { useEffect, useState } from 'react'
 import { api, MissingStoreApiError } from '../api.js'
 import { useShop } from '../context/ShopContext.jsx'
 import { CATEGORIES } from '../data/products.js'
+import StockList from './StockList.jsx'
 import Drawer from './Drawer.jsx'
 
-export default function AccountDrawer() {
+export default function AccountDrawer({ onStockChange }) {
   const { drawer, closeDrawer, addCatalogProduct } = useShop()
   const open = drawer === 'account'
 
   return <Drawer open={open} title="MINHA CONTA" onClose={closeDrawer}>
-    {open && <AccountPanel onProduct={addCatalogProduct} />}
+    {open && <AccountPanel onProduct={addCatalogProduct} onStockChange={onStockChange} />}
   </Drawer>
 }
 
-function AccountPanel({ onProduct }) {
+function AccountPanel({ onProduct, onStockChange }) {
+  const [adminView, setAdminView] = useState('cadastro')
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [missingApi, setMissingApi] = useState(false)
@@ -67,6 +69,7 @@ function AccountPanel({ onProduct }) {
     action(async () => {
       const { product } = await api('products', values)
       onProduct(product)
+      onStockChange?.()
       form.reset()
       setNotice('Produto cadastrado e disponível na loja.')
     })
@@ -92,8 +95,22 @@ function AccountPanel({ onProduct }) {
         setUser(null)
       })}>SAIR DA CONTA</button>
       {user.role === 'admin' && <>
-        <h3>Cadastrar produto</h3>
-        <form onSubmit={createProduct}>
+        <div className="admin-tabs" role="group" aria-label="Área administrativa">
+          <button type="button" aria-pressed={adminView === 'cadastro'} onClick={() => setAdminView('cadastro')}>Cadastrar produto</button>
+          <button type="button" aria-pressed={adminView === 'estoque'} onClick={() => setAdminView('estoque')}>Estoque</button>
+        </div>
+        {adminView === 'estoque' && <div className="admin-inventory">
+          <section>
+            <h3>Produtos da loja</h3>
+            <StockList admin origem="catalog" onChange={onStockChange} />
+          </section>
+          <section>
+            <h3>Demonstração Java</h3>
+            <StockList admin onChange={onStockChange} />
+          </section>
+        </div>}
+        <form hidden={adminView !== 'cadastro'} className="admin-product-form" onSubmit={createProduct}>
+          <h3>Dados do produto</h3>
           <fieldset className="checkout-fields" disabled={pending}>
             <label className="wide">Nome<input name="name" required maxLength={120} /></label>
             <label>Marca<input name="brand" required maxLength={80} /></label>

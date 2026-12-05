@@ -1,5 +1,6 @@
 package com.senai.ecommerce.servico;
 
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 import com.senai.ecommerce.excecao.ExclusaoNaoPermitidaException;
@@ -18,6 +19,7 @@ import com.senai.ecommerce.util.Validador;
  * excluído — o pedido é registro fiscal e histórico e precisa continuar
  * sabendo quem comprou.
  */
+@Transactional(rollbackFor = Exception.class)
 public class ClienteServico {
     private static final String TIPO = "Cliente";
 

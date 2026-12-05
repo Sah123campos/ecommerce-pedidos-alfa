@@ -114,3 +114,83 @@
   width: 160px;
   height: 160px;
 }
+
+.stock-list ul {
+  display: grid;
+  gap: .5rem;
+  margin: .75rem 0;
+  padding: 0;
+  list-style: none;
+}
+.stock-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .5rem 1rem;
+  padding: .75rem;
+  border-radius: .5rem;
+  background: #202f4c;
+  color: #edf3fc;
+}
+.stock-list small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.stock-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: .5rem;
+}
+
+.admin-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .25rem;
+  padding: .3rem;
+  border: 1px solid #486186;
+  border-radius: .75rem;
+  background: #13213b;
+}
+.admin-tabs button {
+  padding: .7rem .45rem;
+  border: 0;
+  border-radius: .5rem;
+  background: transparent;
+  color: #edf3fc;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-tabs button[aria-pressed="true"] {
+  background: #eae6dc;
+  color: #172944;
+}
+.account-panel .admin-product-form,
+.admin-inventory section {
+  padding: .9rem;
+  border: 1px solid #486186;
+  border-radius: .75rem;
+  background: #172743;
+  color: #edf3fc;
+}
+.account-panel .admin-product-form[hidden] { display: none; }
+.admin-inventory, .stock-overview {
+  display: grid;
+  gap: 1rem;
+}
+.admin-inventory h3, .stock-overview h3 { margin-bottom: .65rem; }
+.stock-overview { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.stock-quantity {
+  max-width: 11rem;
+  padding: .25rem .55rem;
+  border-radius: .5rem;
+  background: #344e73;
+  color: #fff;
+  font-size: .85rem;
+}
+.stock-list small {
+  max-width: 30ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

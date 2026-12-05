@@ -43,3 +43,9 @@ Para hospedar o servidor, use armazenamento persistente para `REDLINE_DB` e HTTP
 ## Segurança da demonstração
 
 O QR Code do Pix pode ser escaneado e contém somente o código demonstrativo exibido na tela. O checkout não processa pagamentos. Não informe dados reais de cartão. Os campos do cartão existem apenas na memória da tela e não são enviados ou gravados em `localStorage`. Os produtos, preços, avaliações, cupons, frete e confirmações são fictícios.
+
+### Estoque de produtos
+
+A opção **Estoque** da loja local mostra os produtos cadastrados pelo painel e o estoque da demonstração Java, em listas separadas. Administradores podem alternar entre **Cadastrar produto** e **Estoque** em **Minha conta** e usar os botões **+** e **−** para ajustar uma unidade.
+
+Os produtos da loja já cadastrados aparecem com **Sem saldo definido** até o primeiro ajuste. O saldo é salvo no mesmo SQLite da conta e do catálogo. O checkout demonstrativo da vitrine não baixa esse estoque. A lista da demonstração Java depende da API Java na porta 8080. Para criar os produtos dessa lista, rode `mvn '-Dspring-boot.run.profiles=demo' spring-boot:run` na raiz do projeto.
