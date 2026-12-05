@@ -164,15 +164,35 @@ async function consultarEstoque(res, path = '', options = {}) {
 
 api.get('/stock', (_req, res) => consultarEstoque(res))
 
+api.get('/stock/catalog', (_req, res) => {
+  const produtos = db.prepare('SELECT id AS codigo, name AS nome, stock AS estoque FROM products ORDER BY rowid DESC').all()
+  res.json({ produtos })
+})
+
 api.post('/stock/adjust', (req, res) => {
   const user = getUser(req)
   if (!user) return res.status(401).json({ error: 'Entre na sua conta.' })
   if (user.role !== 'admin') return res.status(403).json({ error: 'Apenas administradores podem ajustar o estoque.' })
 
-  const { codigo, delta } = req.body ?? {}
-  if (typeof codigo !== 'string' || !/^[A-Za-z0-9_-]{1,255}$/.test(codigo) || ![-1, 1].includes(delta)) {
+  const { codigo, delta, origem = 'java' } = req.body ?? {}
+  if (typeof codigo !== 'string' || !/^[A-Za-z0-9_-]{1,255}$/.test(codigo)
+    || ![-1, 1].includes(delta) || !['java', 'catalog'].includes(origem)) {
     return res.status(400).json({ error: 'Informe o produto e um ajuste de uma unidade.' })
   }
+
+  if (origem === 'catalog') {
+    const produto = db.prepare(`
+      UPDATE products SET stock = COALESCE(stock, 0) + ?
+      WHERE id = ? AND COALESCE(stock, 0) + ? BETWEEN 0 AND 2147483647
+      RETURNING id AS codigo, name AS nome, stock AS estoque
+    `).get(delta, codigo, delta)
+    if (produto) return res.json({ produto })
+    if (!db.prepare('SELECT 1 FROM products WHERE id = ?').get(codigo)) {
+      return res.status(404).json({ error: 'Produto não encontrado no estoque.' })
+    }
+    return res.status(400).json({ error: 'O ajuste deixaria o estoque fora do intervalo permitido.' })
+  }
+
   return consultarEstoque(res, `/${encodeURIComponent(codigo)}/estoque`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },

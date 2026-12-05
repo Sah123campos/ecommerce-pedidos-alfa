@@ -44,6 +44,8 @@ Para hospedar o servidor, use armazenamento persistente para `REDLINE_DB` e HTTP
 
 O QR Code do Pix pode ser escaneado e contém somente o código demonstrativo exibido na tela. O checkout não processa pagamentos. Não informe dados reais de cartão. Os campos do cartão existem apenas na memória da tela e não são enviados ou gravados em `localStorage`. Os produtos, preços, avaliações, cupons, frete e confirmações são fictícios.
 
-### Estoque do back-end Java
+### Estoque de produtos
 
-Com a API Java na porta 8080 e a vitrine Node.js na porta 3001, abra **Estoque** na navegação da loja local. A lista mostra os produtos e as quantidades gravadas no banco Java. Em **Minha conta → Estoque Java**, administradores podem aumentar ou diminuir uma unidade por clique. Produtos cadastrados apenas no SQLite da vitrine ficam no catálogo da loja. Para popular o estoque Java com dados de exemplo, rode `mvn '-Dspring-boot.run.profiles=demo' spring-boot:run` na raiz do projeto.
+A opção **Estoque** da loja local mostra os produtos cadastrados pelo painel e o estoque da demonstração Java, em listas separadas. Administradores podem alternar entre **Cadastrar produto** e **Estoque** em **Minha conta** e usar os botões **+** e **−** para ajustar uma unidade.
+
+Os produtos da loja já cadastrados aparecem com **Sem saldo definido** até o primeiro ajuste. O saldo é salvo no mesmo SQLite da conta e do catálogo. O checkout demonstrativo da vitrine não baixa esse estoque. A lista da demonstração Java depende da API Java na porta 8080. Para criar os produtos dessa lista, rode `mvn '-Dspring-boot.run.profiles=demo' spring-boot:run` na raiz do projeto.

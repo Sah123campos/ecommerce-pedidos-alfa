@@ -76,9 +76,12 @@ export default function App() {
           {!window.location.hostname.endsWith('.github.io') && <section className="section" id="estoque">
             <div className="container">
               <header className="section__head">
-                <h2 className="section__title">Estoque <span>Java</span></h2>
+                <h2 className="section__title">Estoque <span>de produtos</span></h2>
               </header>
-              <StockList revision={stockRevision} />
+              <div className="stock-overview">
+                <div><h3>Produtos da loja</h3><StockList origem="catalog" revision={stockRevision} /></div>
+                <div><h3>Demonstração Java</h3><StockList revision={stockRevision} /></div>
+              </div>
             </div>
           </section>}
           <Collections />
