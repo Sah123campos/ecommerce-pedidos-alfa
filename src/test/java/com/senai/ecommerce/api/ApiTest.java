@@ -23,6 +23,17 @@ class ApiTest {
   mvc.perform(post("/produtos").contentType(JSON).content("{}")).andExpect(status().isBadRequest());
   mvc.perform(post("/produtos").contentType(JSON).content("{")).andExpect(status().isBadRequest());
  }
+ @Test void ajustaEstoqueSemAceitarSaldoNegativo() throws Exception {
+  String produto = "{\"codigo\":\"ajuste-1\",\"nome\":\"Mouse\",\"preco\":90,\"estoque\":0}";
+  mvc.perform(post("/produtos").contentType(JSON).content(produto)).andExpect(status().isCreated());
+  String url = "/produtos/ajuste-1/estoque";
+  mvc.perform(patch(url).contentType(JSON).content("{\"delta\":-1}")).andExpect(status().isBadRequest());
+  mvc.perform(patch(url).contentType(JSON).content("{\"delta\":1}"))
+      .andExpect(status().isOk()).andExpect(jsonPath("$.estoque").value(1));
+  mvc.perform(patch(url).contentType(JSON).content("{\"delta\":-1}"))
+      .andExpect(status().isOk()).andExpect(jsonPath("$.estoque").value(0));
+  mvc.perform(get("/produtos/ajuste-1")).andExpect(jsonPath("$.estoque").value(0));
+ }
  @Test void fluxoPedido() throws Exception {
   String cliente="{\"nome\":\"Cliente Demo\",\"cpf\":\"00000000000\",\"email\":\"demo@example.invalid\",\"endereco\":{\"cep\":\"00000000\",\"rua\":\"Demo\",\"numero\":\"1\",\"bairro\":\"Demo\",\"cidade\":\"Demo\",\"estado\":\"SP\"}}";
   mvc.perform(post("/clientes").contentType(JSON).content(cliente)).andExpect(status().isCreated());

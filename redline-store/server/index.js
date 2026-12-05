@@ -135,6 +135,51 @@ api.post('/products', (req, res) => {
   res.status(201).json({ product })
 })
 
+const javaPort = Number(process.env.REDLINE_JAVA_PORT || 8080)
+if (!Number.isInteger(javaPort) || javaPort < 1 || javaPort > 65535) {
+  throw new Error('REDLINE_JAVA_PORT deve ser uma porta válida.')
+}
+const javaProductsUrl = `http://127.0.0.1:${javaPort}/produtos`
+
+async function consultarEstoque(res, path = '', options = {}) {
+  try {
+    const upstream = await fetch(javaProductsUrl + path, {
+      ...options,
+      redirect: 'error',
+      signal: AbortSignal.timeout(4000),
+    })
+    if (upstream.status === 400) {
+      return res.status(400).json({ error: 'O ajuste deixaria o estoque fora do intervalo permitido.' })
+    }
+    if (upstream.status === 404) {
+      return res.status(404).json({ error: 'Produto não encontrado no estoque.' })
+    }
+    if (!upstream.ok) throw new Error('Resposta inválida da API Java')
+    const dados = await upstream.json()
+    return res.json(Array.isArray(dados) ? { produtos: dados } : { produto: dados })
+  } catch {
+    return res.status(502).json({ error: `Estoque indisponível. Verifique se o servidor Java está rodando na porta ${javaPort}.` })
+  }
+}
+
+api.get('/stock', (_req, res) => consultarEstoque(res))
+
+api.post('/stock/adjust', (req, res) => {
+  const user = getUser(req)
+  if (!user) return res.status(401).json({ error: 'Entre na sua conta.' })
+  if (user.role !== 'admin') return res.status(403).json({ error: 'Apenas administradores podem ajustar o estoque.' })
+
+  const { codigo, delta } = req.body ?? {}
+  if (typeof codigo !== 'string' || !/^[A-Za-z0-9_-]{1,255}$/.test(codigo) || ![-1, 1].includes(delta)) {
+    return res.status(400).json({ error: 'Informe o produto e um ajuste de uma unidade.' })
+  }
+  return consultarEstoque(res, `/${encodeURIComponent(codigo)}/estoque`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ delta }),
+  })
+})
+
 api.use((_req, res) => res.status(404).json({ error: 'Recurso não encontrado.' }))
 api.use((err, _req, res, _next) => {
   if (err.status === 400 || err.status === 413) {

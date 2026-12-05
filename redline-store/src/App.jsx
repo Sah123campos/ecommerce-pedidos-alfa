@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
+import StockList from './components/StockList.jsx'
 import ProductsSection from './components/ProductsSection.jsx'
 import Categories from './components/Categories.jsx'
 import Deals from './components/Deals.jsx'
@@ -15,13 +16,14 @@ import ExperienceSections from './components/ExperienceSections.jsx'
 import Collections from './components/Collections.jsx'
 import { useShop } from './context/ShopContext.jsx'
 
-const SECTION_BY_TARGET = { home: 'home', promocoes: 'ofertas', produtos: 'produtos', categorias: 'categorias' }
+const SECTION_BY_TARGET = { home: 'home', promocoes: 'ofertas', produtos: 'produtos', categorias: 'categorias', estoque: 'estoque' }
 
 export default function App() {
   const [category, setCategory] = useState('todos')
   const [sort, setSort] = useState('relevancia')
   const [query, setQuery] = useState('')
   const [active, setActive] = useState('home')
+  const [stockRevision, setStockRevision] = useState(0)
   const [checkout, setCheckout] = useState(false)
   const [leaving, setLeaving] = useState(false)
   const transitionTimer = useRef(null)
@@ -71,6 +73,14 @@ export default function App() {
           <Hero onBrowse={()=>navigate('produtos')} />
           <Categories onSelect={navigate} />
           <ProductsSection category={category} onCategory={setCategory} sort={sort} onSort={setSort} query={query} onSearch={setQuery} />
+          {!window.location.hostname.endsWith('.github.io') && <section className="section" id="estoque">
+            <div className="container">
+              <header className="section__head">
+                <h2 className="section__title">Estoque <span>Java</span></h2>
+              </header>
+              <StockList revision={stockRevision} />
+            </div>
+          </section>}
           <Collections />
           <Deals />
           <ExperienceSections />
@@ -80,7 +90,7 @@ export default function App() {
       </div>
       <CartDrawer onCheckout={() => { openDrawer(null); changePage(true) }} />
       <FavoritesDrawer />
-      <AccountDrawer />
+      <AccountDrawer onStockChange={() => setStockRevision(revision => revision + 1)} />
       <Toast />
       <ProductModal />
     </>

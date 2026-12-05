@@ -2,18 +2,19 @@ import { useEffect, useState } from 'react'
 import { api, MissingStoreApiError } from '../api.js'
 import { useShop } from '../context/ShopContext.jsx'
 import { CATEGORIES } from '../data/products.js'
+import StockList from './StockList.jsx'
 import Drawer from './Drawer.jsx'
 
-export default function AccountDrawer() {
+export default function AccountDrawer({ onStockChange }) {
   const { drawer, closeDrawer, addCatalogProduct } = useShop()
   const open = drawer === 'account'
 
   return <Drawer open={open} title="MINHA CONTA" onClose={closeDrawer}>
-    {open && <AccountPanel onProduct={addCatalogProduct} />}
+    {open && <AccountPanel onProduct={addCatalogProduct} onStockChange={onStockChange} />}
   </Drawer>
 }
 
-function AccountPanel({ onProduct }) {
+function AccountPanel({ onProduct, onStockChange }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [missingApi, setMissingApi] = useState(false)
@@ -92,6 +93,8 @@ function AccountPanel({ onProduct }) {
         setUser(null)
       })}>SAIR DA CONTA</button>
       {user.role === 'admin' && <>
+        <h3>Estoque Java</h3>
+        <StockList admin onChange={onStockChange} />
         <h3>Cadastrar produto</h3>
         <form onSubmit={createProduct}>
           <fieldset className="checkout-fields" disabled={pending}>

@@ -11,6 +11,7 @@ const LINKS = [
   { id: 'mousepads', label: 'MOUSEPADS' },
   { id: 'microfones', label: 'MICROFONES' },
   { id: 'acessorios', label: 'ACESSÓRIOS' },
+  ...(!window.location.hostname.endsWith('.github.io') ? [{ id: 'estoque', label: 'ESTOQUE' }] : []),
   { id: 'promocoes', label: 'PROMOÇÕES' },
 ]
 

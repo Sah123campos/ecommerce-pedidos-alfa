@@ -86,6 +86,18 @@ public class ProdutoServico {
         return produto;
     }
 
+    public Produto ajustarEstoque(String codigo, int delta) throws RegistroNaoEncontradoException {
+        if (delta == 0) throw new IllegalArgumentException("Informe uma quantidade diferente de zero");
+        Produto produto = buscar(codigo);
+        long saldo = (long) produto.getQuantidadeEmEstoque() + delta;
+        if (saldo < 0 || saldo > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("O ajuste deixaria o estoque fora do intervalo permitido");
+        }
+        produto.setQuantidadeEmEstoque((int) saldo);
+        confirmarAtualizacao(produto);
+        return produto;
+    }
+
     public Produto reativar(String codigo) throws RegistroNaoEncontradoException {
         Produto produto = buscar(codigo);
         produto.setAtivo(true);

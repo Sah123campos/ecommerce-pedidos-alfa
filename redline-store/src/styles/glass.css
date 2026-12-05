@@ -114,3 +114,30 @@
   width: 160px;
   height: 160px;
 }
+
+.stock-list ul {
+  display: grid;
+  gap: .5rem;
+  margin: .75rem 0;
+  padding: 0;
+  list-style: none;
+}
+.stock-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .5rem 1rem;
+  padding: .75rem;
+  border-radius: .5rem;
+  background: #202f4c;
+  color: #edf3fc;
+}
+.stock-list small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.stock-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: .5rem;
+}
