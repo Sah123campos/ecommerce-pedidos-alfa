@@ -1,5 +1,7 @@
 package com.senai.ecommerce.modelo;
 
+import jakarta.persistence.Embeddable;
+@Embeddable
 public class Endereco {
     private String cep;
     private String rua;
@@ -7,6 +9,8 @@ public class Endereco {
     private String bairro;
     private String cidade;
     private String estado;
+
+    protected Endereco() {}
 
     public Endereco(String cep, String rua, String numero, String bairro, String cidade, String estado) {
         this.cep = cep;

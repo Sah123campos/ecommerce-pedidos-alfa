@@ -1,6 +1,6 @@
 # API REST — Aula 15
 
-Java 17, Spring Boot e Maven. Execute `mvn spring-boot:run`. A API escuta em 127.0.0.1:8080; uso acadêmico local, dados exclusivamente fictícios e armazenamento em memória. A aplicação console original continua disponível. Não há gateway de pagamento real nem armazenamento de cartões.
+Java 17, Spring Boot e Maven. Execute `mvn spring-boot:run`. A API escuta em 127.0.0.1:8080; uso acadêmico local, dados exclusivamente fictícios e persistência JPA em banco configurado por ambiente. A aplicação console original continua disponível. Não há gateway de pagamento real nem armazenamento de cartões.
 
 | Método | Caminho | Resultado |
 |---|---|---|
@@ -21,7 +21,7 @@ Java 17, Spring Boot e Maven. Execute `mvn spring-boot:run`. A API escuta em 127
 | POST | /pedidos/{id}/cancelamento | 200 |
 | DELETE | /pedidos/{id} | 204 |
 
-Erros: 400 dados inválidos, 404 registro inexistente, 409 conflito de negócio. O boleto mantém a regra original de não aprovação imediata. Não publicar esta API sem autenticação/autorização e persistência apropriadas.
+Erros: 400 dados inválidos, 404 registro inexistente, 409 conflito de negócio. O boleto mantém a regra original de não aprovação imediata. Não publicar esta API sem autenticação/autorização.
 
 Exemplo POST /produtos: {"codigo":"demo-mouse","nome":"Mouse Demo","descricao":"Produto fictício","preco":89.90,"estoque":20}
 

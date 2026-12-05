@@ -1,5 +1,8 @@
 package com.senai.ecommerce.servico;
 
+import org.springframework.transaction.annotation.Transactional;
+import java.math.BigDecimal;
+import com.senai.ecommerce.util.PedidoUtils;
 import java.util.List;
 
 import com.senai.ecommerce.excecao.RegistroDuplicadoException;
@@ -18,6 +21,7 @@ import com.senai.ecommerce.util.Validador;
  *   continuam apontando para ele;
  * - produto que nunca foi vendido → exclusão física: não há quem dependa dele.
  */
+@Transactional(rollbackFor = Exception.class)
 public class ProdutoServico {
     private static final String TIPO = "Produto";
 
@@ -60,6 +64,11 @@ public class ProdutoServico {
 
     // ===== Update =====
     public Produto atualizar(String codigo, String nome, String descricao, double preco)
+            throws RegistroNaoEncontradoException {
+        return atualizar(codigo, nome, descricao, PedidoUtils.decimal(preco));
+    }
+
+    public Produto atualizar(String codigo, String nome, String descricao, BigDecimal preco)
             throws RegistroNaoEncontradoException {
         Produto produto = buscar(codigo);
         produto.setNome(nome);

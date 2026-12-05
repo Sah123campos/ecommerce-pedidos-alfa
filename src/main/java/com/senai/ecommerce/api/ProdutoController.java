@@ -15,6 +15,6 @@ public class ProdutoController {
  @GetMapping public List<ProdutoResponse> listar(){synchronized(lock){return s.listarAtivos().stream().map(ProdutoResponse::de).toList();}}
  @GetMapping("/{id}") public ProdutoResponse buscar(@PathVariable String id)throws ECommerceException{synchronized(lock){return ProdutoResponse.de(s.buscar(id));}}
  @PostMapping public ResponseEntity<ProdutoResponse> criar(@Valid @RequestBody ProdutoRequest r)throws ECommerceException{synchronized(lock){return ResponseEntity.created(URI.create("/produtos/"+r.codigo())).body(ProdutoResponse.de(s.cadastrar(r.dominio())));}}
- @PutMapping("/{id}") public ProdutoResponse atualizar(@PathVariable String id,@Valid @RequestBody ProdutoRequest r)throws ECommerceException{synchronized(lock){if(!id.equals(r.codigo()))throw new IllegalArgumentException("Código divergente");r.dominio();s.atualizar(id,r.nome(),r.descricao(),r.preco().doubleValue());return ProdutoResponse.de(s.atualizarEstoque(id,r.estoque()));}}
+ @PutMapping("/{id}") public ProdutoResponse atualizar(@PathVariable String id,@Valid @RequestBody ProdutoRequest r)throws ECommerceException{synchronized(lock){if(!id.equals(r.codigo()))throw new IllegalArgumentException("Código divergente");r.dominio();s.atualizar(id,r.nome(),r.descricao(),r.preco());return ProdutoResponse.de(s.atualizarEstoque(id,r.estoque()));}}
  @DeleteMapping("/{id}") public ResponseEntity<Void> excluir(@PathVariable String id)throws ECommerceException{synchronized(lock){s.excluir(id);return ResponseEntity.noContent().build();}}
 }
