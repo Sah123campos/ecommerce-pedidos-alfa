@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 import { Copy } from 'lucide-react'
 
-export default function PixDemo({ total }) {
-  const code = `REDLINE-DEMO-NAO-PAGAVEL-${total.toFixed(2)}-SIMULACAO`
+export default function PixDemo({ total, phoneEnding = '' }) {
+  const code = `REDLINE-DEMO-NAO-PAGAVEL-${total.toFixed(2)}-SIMULACAO${phoneEnding ? `-TEL-${phoneEnding}` : ''}`
   const [image, setImage] = useState(null)
   const [copy, setCopy] = useState('')
   useEffect(() => {
@@ -32,6 +32,7 @@ export default function PixDemo({ total }) {
     <div>
       <h3>Pix demonstrativo</h3>
       <p>QR Code de teste, sem cobrança.</p>
+      {phoneEnding && <p>Telefone de referência •••• {phoneEnding}</p>}
       <div className="copy-code">
         <code>{code}</code>
         <button className="icon-btn" onClick={copyCode} aria-label="Copiar código demonstrativo"><Copy /></button>

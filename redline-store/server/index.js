@@ -56,6 +56,11 @@ function getUser(req) {
   `).get(hashToken(token), Date.now()) ?? null
 }
 
+api.get('/payment-demo', (_req, res) => {
+  const phone = process.env.REDLINE_DEMO_PHONE?.replace(/\D/g, '') ?? ''
+  res.json({ phoneEnding: /^(?:55)?\d{11}$/.test(phone) ? phone.slice(-4) : '' })
+})
+
 api.get('/session', (req, res) => res.json({ user: getUser(req) }))
 
 api.post('/register', limitAuth, async (req, res) => {
