@@ -13,10 +13,11 @@ import Toast from './components/Toast.jsx'
 import ProductModal from './components/ProductModal.jsx'
 import Checkout from './components/Checkout.jsx'
 import ExperienceSections from './components/ExperienceSections.jsx'
+import DonationSection from './components/DonationSection.jsx'
 import Collections from './components/Collections.jsx'
 import { useShop } from './context/ShopContext.jsx'
 
-const SECTION_BY_TARGET = { home: 'home', promocoes: 'ofertas', produtos: 'produtos', categorias: 'categorias', estoque: 'estoque' }
+const SECTION_BY_TARGET = { home: 'home', promocoes: 'ofertas', produtos: 'produtos', categorias: 'categorias', estoque: 'estoque', apoiar: 'apoiar' }
 
 export default function App() {
   const [category, setCategory] = useState('todos')
@@ -87,6 +88,7 @@ export default function App() {
           <Collections />
           <Deals />
           <ExperienceSections />
+          {!window.location.hostname.endsWith('.github.io') && <DonationSection />}
         </main>
         <Footer onNavigate={navigate} />
       </>}

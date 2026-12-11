@@ -5,6 +5,7 @@ import express from 'express'
 import { rateLimit } from 'express-rate-limit'
 import { db, filename } from './db.js'
 import { checkout } from './checkout.js'
+import { openAmountPix } from './donation.js'
 
 const app = express()
 const api = express.Router()
@@ -55,6 +56,9 @@ function getUser(req) {
     WHERE token_hash = ? AND expires_at > ?
   `).get(hashToken(token), Date.now()) ?? null
 }
+
+const donationPix = openAmountPix(process.env.REDLINE_DONATION_PIX)
+api.get('/donation', (_req, res) => res.json({ pix: donationPix }))
 
 api.get('/payment-demo', (_req, res) => {
   const phone = process.env.REDLINE_DEMO_PHONE?.replace(/\D/g, '') ?? ''
