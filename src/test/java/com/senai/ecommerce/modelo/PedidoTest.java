@@ -120,7 +120,7 @@ class PedidoTest {
                     () -> assertEquals(1, pedido.getItens().size()),
                     () -> assertSame(monitor, item.getProduto()),
                     () -> assertEquals(2, item.getQuantidade()),
-                    () -> assertEquals(2000.00, item.getPrecoPraticado(), 0.0001),
+                    () -> assertEquals(2000.00, item.getPrecoPraticado().doubleValue(), 0.0001),
                     () -> assertEquals(18, monitor.getQuantidadeEmEstoque()));
         }
 

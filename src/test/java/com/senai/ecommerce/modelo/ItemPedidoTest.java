@@ -29,32 +29,32 @@ class ItemPedidoTest {
         assertAll(
                 () -> assertSame(teclado, item.getProduto()),
                 () -> assertEquals(2, item.getQuantidade()),
-                () -> assertEquals(30.00, item.getPrecoPraticado(), 0.0001));
+                () -> assertEquals(30.00, item.getPrecoPraticado().doubleValue(), 0.0001));
     }
 
     @Test
     @DisplayName("Deve calcular o subtotal quando a quantidade é um")
     void deveCalcularSubtotalComUmaUnidade() {
-        assertEquals(30.00, new ItemPedido(teclado, 1, 30.00).calcularSubtotal(), 0.0001);
+        assertEquals(30.00, new ItemPedido(teclado, 1, 30.00).calcularSubtotal().doubleValue(), 0.0001);
     }
 
     @Test
     @DisplayName("Deve calcular o subtotal como preço vezes quantidade quando a quantidade é maior que um")
     void deveCalcularSubtotalComVariasUnidades() {
-        assertEquals(90.00, new ItemPedido(teclado, 3, 30.00).calcularSubtotal(), 0.0001);
+        assertEquals(90.00, new ItemPedido(teclado, 3, 30.00).calcularSubtotal().doubleValue(), 0.0001);
     }
 
     @Test
     @DisplayName("Deve usar o preço praticado e não o preço atual do produto no subtotal")
     void deveUsarPrecoPraticadoNoSubtotal() {
         ItemPedido item = new ItemPedido(teclado, 2, 25.00); // promoção
-        assertEquals(50.00, item.calcularSubtotal(), 0.0001);
+        assertEquals(50.00, item.calcularSubtotal().doubleValue(), 0.0001);
     }
 
     @Test
     @DisplayName("Deve aceitar preço praticado zero quando o item é brinde")
     void deveAceitarPrecoPraticadoZero() {
-        assertEquals(0.00, new ItemPedido(teclado, 1, 0.00).calcularSubtotal(), 0.0001);
+        assertEquals(0.00, new ItemPedido(teclado, 1, 0.00).calcularSubtotal().doubleValue(), 0.0001);
     }
 
     @Test

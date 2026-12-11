@@ -36,7 +36,7 @@ class ProdutoTest {
             assertAll(
                     () -> assertEquals("NB-001", notebook.getCodigo()),
                     () -> assertEquals("Notebook", notebook.getNome()),
-                    () -> assertEquals(3000.00, notebook.getPreco(), 0.0001),
+                    () -> assertEquals(3000.00, notebook.getPreco().doubleValue(), 0.0001),
                     () -> assertEquals(5, notebook.getQuantidadeEmEstoque()),
                     () -> assertTrue(notebook.isAtivo()));
         }
@@ -186,14 +186,14 @@ class ProdutoTest {
         @DisplayName("Deve atualizar o preço quando o novo valor é positivo")
         void deveAtualizarPrecoQuandoValorPositivo() {
             notebook.setPreco(2800.00);
-            assertEquals(2800.00, notebook.getPreco(), 0.0001);
+            assertEquals(2800.00, notebook.getPreco().doubleValue(), 0.0001);
         }
 
         @Test
         @DisplayName("Deve manter o preço anterior quando o novo valor é inválido")
         void deveManterPrecoQuandoNovoValorInvalido() {
             assertThrows(IllegalArgumentException.class, () -> notebook.setPreco(0));
-            assertEquals(3000.00, notebook.getPreco(), 0.0001);
+            assertEquals(3000.00, notebook.getPreco().doubleValue(), 0.0001);
         }
 
         @Test

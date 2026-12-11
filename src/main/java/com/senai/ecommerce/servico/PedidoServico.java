@@ -1,5 +1,6 @@
 package com.senai.ecommerce.servico;
 
+import org.springframework.transaction.annotation.Transactional;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +29,7 @@ import com.senai.ecommerce.util.Validador;
  * - pedido PAGO ou CANCELADO → não se exclui (RESTRICT): é registro fiscal.
  *   Pedido pago se cancela com {@link #cancelar(String)}.
  */
+@Transactional(rollbackFor = Exception.class)
 public class PedidoServico {
     private static final String TIPO = "Pedido";
 

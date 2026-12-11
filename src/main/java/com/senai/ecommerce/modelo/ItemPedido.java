@@ -1,14 +1,34 @@
 package com.senai.ecommerce.modelo;
 
+import java.math.BigDecimal;
+
+import jakarta.persistence.*;
+import com.senai.ecommerce.util.PedidoUtils;
 import com.senai.ecommerce.util.Validador;
 
+@Entity
+@Table(name = "itens_pedido")
+@org.hibernate.annotations.Check(constraints = "quantidade > 0 AND preco_praticado >= 0")
 public class ItemPedido {
+    @Id
+    @GeneratedValue
+    private Long id;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "produto_codigo")
     private Produto produto;
     private int quantidade;
-    private double precoPraticado;
+    @Column(precision = 19, scale = 2, nullable = false)
+    private BigDecimal precoPraticado;
 
     // Construtor que utiliza os métodos set para inicializar os atributos
+    protected ItemPedido() {}
+
     public ItemPedido(Produto produto, int quantidade, double precoPraticado) {
+        this(produto, quantidade, PedidoUtils.decimal(precoPraticado));
+    }
+
+    public ItemPedido(Produto produto, int quantidade, BigDecimal precoPraticado) {
         setProduto(produto);
         setQuantidade(quantidade);
         setPrecoPraticado(precoPraticado);
@@ -32,16 +52,22 @@ public class ItemPedido {
         this.quantidade = quantidade;
     }
 
-    public double getPrecoPraticado() {
+    public BigDecimal getPrecoPraticado() {
         return precoPraticado;
     }
 
     public void setPrecoPraticado(double precoPraticado) {
-        Validador.exigirNaoNegativo(precoPraticado, "O preço praticado não pode ser negativo.");
-        this.precoPraticado = precoPraticado;
+        setPrecoPraticado(PedidoUtils.decimal(precoPraticado));
     }
 
-    public double calcularSubtotal() {
-        return this.precoPraticado * this.quantidade;
+    public void setPrecoPraticado(BigDecimal precoPraticado) {
+        if (precoPraticado == null || precoPraticado.signum() < 0) {
+            throw new IllegalArgumentException("O preço praticado não pode ser negativo.");
+        }
+        this.precoPraticado = PedidoUtils.moeda(precoPraticado);
+    }
+
+    public BigDecimal calcularSubtotal() {
+        return precoPraticado.multiply(BigDecimal.valueOf(quantidade));
     }
 }

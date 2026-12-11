@@ -1,5 +1,8 @@
 package com.senai.ecommerce.servico;
 
+import org.springframework.transaction.annotation.Transactional;
+import java.math.BigDecimal;
+import com.senai.ecommerce.util.PedidoUtils;
 import java.util.List;
 
 import com.senai.ecommerce.excecao.RegistroDuplicadoException;
@@ -18,6 +21,7 @@ import com.senai.ecommerce.util.Validador;
  *   continuam apontando para ele;
  * - produto que nunca foi vendido → exclusão física: não há quem dependa dele.
  */
+@Transactional(rollbackFor = Exception.class)
 public class ProdutoServico {
     private static final String TIPO = "Produto";
 
@@ -61,6 +65,11 @@ public class ProdutoServico {
     // ===== Update =====
     public Produto atualizar(String codigo, String nome, String descricao, double preco)
             throws RegistroNaoEncontradoException {
+        return atualizar(codigo, nome, descricao, PedidoUtils.decimal(preco));
+    }
+
+    public Produto atualizar(String codigo, String nome, String descricao, BigDecimal preco)
+            throws RegistroNaoEncontradoException {
         Produto produto = buscar(codigo);
         produto.setNome(nome);
         produto.setDescricao(descricao);
@@ -73,6 +82,18 @@ public class ProdutoServico {
     public Produto atualizarEstoque(String codigo, int novaQuantidade) throws RegistroNaoEncontradoException {
         Produto produto = buscar(codigo);
         produto.setQuantidadeEmEstoque(novaQuantidade);
+        confirmarAtualizacao(produto);
+        return produto;
+    }
+
+    public Produto ajustarEstoque(String codigo, int delta) throws RegistroNaoEncontradoException {
+        if (delta == 0) throw new IllegalArgumentException("Informe uma quantidade diferente de zero");
+        Produto produto = buscar(codigo);
+        long saldo = (long) produto.getQuantidadeEmEstoque() + delta;
+        if (saldo < 0 || saldo > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("O ajuste deixaria o estoque fora do intervalo permitido");
+        }
+        produto.setQuantidadeEmEstoque((int) saldo);
         confirmarAtualizacao(produto);
         return produto;
     }

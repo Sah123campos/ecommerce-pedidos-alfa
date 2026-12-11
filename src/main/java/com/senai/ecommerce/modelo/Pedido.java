@@ -1,5 +1,6 @@
 package com.senai.ecommerce.modelo;
 
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -12,12 +13,29 @@ import com.senai.ecommerce.excecao.PedidoInvalidoException;
 import com.senai.ecommerce.modelo.pagamento.ProcessadorPagamento;
 import com.senai.ecommerce.util.Validador;
 
+@Entity
+@Table(name = "pedidos")
 public class Pedido {
-    private final String numero;
-    private final Cliente cliente; // associação 1 para 1, obrigatória
-    private final List<ItemPedido> itens = new ArrayList<>(); // composição: o pedido é dono dos itens
+    @Id
+    private String numero;
+    @Version
+    private Long versao;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "cliente_cpf")
+    private Cliente cliente; // associação 1 para 1, obrigatória
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @JoinColumn(name = "pedido_numero")
+    @OrderColumn(name = "posicao")
+    private List<ItemPedido> itens = new ArrayList<>(); // composição: o pedido é dono dos itens
+    @Transient
     private ProcessadorPagamento formaPagamento; // associação 0..1 — só o contrato, nunca uma classe concreta
+    private String comprovante;
+    private String descricaoPagamento;
+
+    @Enumerated(EnumType.STRING)
     private SituacaoDoPedido situacao = SituacaoDoPedido.ABERTO;
+
+    protected Pedido() {}
 
     public Pedido(String numero, Cliente cliente) {
         Validador.exigirNaoNulo(cliente, "Pedido exige um cliente");
@@ -152,6 +170,8 @@ public class Pedido {
         }
 
         this.formaPagamento = processador;
+        this.comprovante = processador.getComprovante();
+        this.descricaoPagamento = processador.getDescricao();
         this.situacao = SituacaoDoPedido.PAGO;
     }
 
@@ -159,17 +179,21 @@ public class Pedido {
         return formaPagamento;
     }
 
+    public String getComprovante() {
+        return comprovante;
+    }
+
     public BigDecimal calcularValorTotal() {
         BigDecimal total = BigDecimal.ZERO;
         for (ItemPedido item : itens) {
-            total = total.add(BigDecimal.valueOf(item.calcularSubtotal()));
+            total = total.add(item.calcularSubtotal());
         }
         return total;
     }
 
     @Override
     public String toString() {
-        String pagamento = (formaPagamento == null) ? "pendente" : formaPagamento.getDescricao();
+        String pagamento = descricaoPagamento == null ? "pendente" : descricaoPagamento;
         return "Pedido [numero=" + numero + ", cliente=" + cliente.getNome()
                 + ", itens=" + itens.size() + ", total=R$ " + calcularValorTotal()
                 + ", situacao=" + situacao + ", formaPagamento=" + pagamento + "]";

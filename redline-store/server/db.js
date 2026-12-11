@@ -31,3 +31,17 @@ db.exec(`
     price_cents INTEGER NOT NULL CHECK (price_cents > 0)
   ) STRICT;
 `)
+
+
+// Keep products from existing stores and leave their stock unset until an admin adjusts it.
+db.exec('BEGIN IMMEDIATE')
+try {
+  const columns = db.prepare('PRAGMA table_info(products)').all()
+  if (!columns.some(column => column.name === 'stock')) {
+    db.exec('ALTER TABLE products ADD COLUMN stock INTEGER CHECK (stock BETWEEN 0 AND 2147483647)')
+  }
+  db.exec('COMMIT')
+} catch (error) {
+  db.exec('ROLLBACK')
+  throw error
+}

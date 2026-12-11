@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
+import StockList from './components/StockList.jsx'
 import ProductsSection from './components/ProductsSection.jsx'
 import Categories from './components/Categories.jsx'
 import Deals from './components/Deals.jsx'
@@ -12,16 +13,18 @@ import Toast from './components/Toast.jsx'
 import ProductModal from './components/ProductModal.jsx'
 import Checkout from './components/Checkout.jsx'
 import ExperienceSections from './components/ExperienceSections.jsx'
+import DonationSection from './components/DonationSection.jsx'
 import Collections from './components/Collections.jsx'
 import { useShop } from './context/ShopContext.jsx'
 
-const SECTION_BY_TARGET = { home: 'home', promocoes: 'ofertas', produtos: 'produtos', categorias: 'categorias' }
+const SECTION_BY_TARGET = { home: 'home', promocoes: 'ofertas', produtos: 'produtos', categorias: 'categorias', estoque: 'estoque', apoiar: 'apoiar' }
 
 export default function App() {
   const [category, setCategory] = useState('todos')
   const [sort, setSort] = useState('relevancia')
   const [query, setQuery] = useState('')
   const [active, setActive] = useState('home')
+  const [stockRevision, setStockRevision] = useState(0)
   const [checkout, setCheckout] = useState(false)
   const [leaving, setLeaving] = useState(false)
   const transitionTimer = useRef(null)
@@ -71,16 +74,28 @@ export default function App() {
           <Hero onBrowse={()=>navigate('produtos')} />
           <Categories onSelect={navigate} />
           <ProductsSection category={category} onCategory={setCategory} sort={sort} onSort={setSort} query={query} onSearch={setQuery} />
+          {!window.location.hostname.endsWith('.github.io') && <section className="section" id="estoque">
+            <div className="container">
+              <header className="section__head">
+                <h2 className="section__title">Estoque <span>de produtos</span></h2>
+              </header>
+              <div className="stock-overview">
+                <div><h3>Produtos da loja</h3><StockList origem="catalog" revision={stockRevision} /></div>
+                <div><h3>Demonstração Java</h3><StockList revision={stockRevision} /></div>
+              </div>
+            </div>
+          </section>}
           <Collections />
           <Deals />
           <ExperienceSections />
+          {!window.location.hostname.endsWith('.github.io') && <DonationSection />}
         </main>
         <Footer onNavigate={navigate} />
       </>}
       </div>
       <CartDrawer onCheckout={() => { openDrawer(null); changePage(true) }} />
       <FavoritesDrawer />
-      <AccountDrawer />
+      <AccountDrawer onStockChange={() => setStockRevision(revision => revision + 1)} />
       <Toast />
       <ProductModal />
     </>

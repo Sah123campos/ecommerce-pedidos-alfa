@@ -6,13 +6,14 @@
 
 | Campo | Valor |
 |---|---|
-| Equipe / Squad | _(preencher)_ |
+| Equipe / Squad | Alfa |
 | Branch | `feature/testes-integracao` |
-| Nº do Pull Request | _(preencher após abrir o PR)_ |
+| Nº do Pull Request | [PR #1](https://github.com/Sah123campos/ecommerce-pedidos-alfa/pull/1) |
 | Comando | `mvn clean test` → relatório em `target/site/jacoco/index.html` |
 | Cópia do relatório (HTML) | `docs/cobertura-jacoco-aula11/index.html` |
 
-> Os números abaixo foram medidos com JaCoCo 0.8.11 sobre os 171 testes (156 da Aula 10 + 15 de integração), todos verdes. A classe `Aplicacao` (ponto de entrada que só imprime no console) está **excluída** da medição no `pom.xml`, pelo mesmo critério do plano de testes da Aula 10: não decide nada.
+> Os números abaixo foram medidos com JaCoCo 0.8.11 (versão do HTML histórico) sobre os 171 testes (156 da Aula 10 + 15 de integração), todos verdes. A classe `Aplicacao` (ponto de entrada que só imprime no console) está **excluída** da medição no `pom.xml`, pelo mesmo critério do plano de testes da Aula 10: não decide nada.
+> O `pom.xml` atual usa JaCoCo 0.8.12. Gere a cobertura atual com `mvn clean verify`.
 
 ---
 

@@ -73,7 +73,7 @@ class ProdutoServicoTest {
         assertAll(
                 () -> assertEquals("Mouse Gamer", atualizado.getNome()),
                 () -> assertEquals("RGB", atualizado.getDescricao()),
-                () -> assertEquals(120.00, atualizado.getPreco(), 0.0001));
+                () -> assertEquals(120.00, atualizado.getPreco().doubleValue(), 0.0001));
     }
 
     @Test

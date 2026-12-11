@@ -1,18 +1,35 @@
 package com.senai.ecommerce.modelo;
 
+import java.math.BigDecimal;
+
+import jakarta.persistence.*;
+import com.senai.ecommerce.util.PedidoUtils;
 import com.senai.ecommerce.excecao.EstoqueInsuficienteException;
 import com.senai.ecommerce.util.Validador;
 
 // Modelo da classe Produto
+@Entity
+@Table(name = "produtos")
+@org.hibernate.annotations.Check(constraints = "preco > 0 AND quantidade_em_estoque >= 0")
 public class Produto {
+    @Id
     private String codigo;
+    @Version
+    private Long versao;
     private String nome;
     private String descricao;
-    private double preco;
+    @Column(precision = 19, scale = 2, nullable = false)
+    private BigDecimal preco;
     private int quantidadeEmEstoque;
     private boolean ativo;
 
+    protected Produto() {}
+
     public Produto(String codigo, String nome, double preco, int estoque) {
+        this(codigo, nome, PedidoUtils.decimal(preco), estoque);
+    }
+
+    public Produto(String codigo, String nome, BigDecimal preco, int estoque) {
         // o código identifica o produto no catálogo e não muda depois de criado,
         // por isso é atribuído direto aqui (com validação) em vez de por um setter público
         Validador.exigirNaoVazio(codigo, "Código é obrigatório");
@@ -48,13 +65,19 @@ public class Produto {
         this.descricao = descricao;
     }
 
-    public double getPreco() {
+    public BigDecimal getPreco() {
         return preco;
     }
 
     public void setPreco(double preco) {
+        setPreco(PedidoUtils.decimal(preco));
+    }
+
+    public void setPreco(BigDecimal preco) {
         Validador.exigirPositivo(preco, "Preço deve ser maior que zero: " + preco);
-        this.preco = preco;
+        BigDecimal normalizado = PedidoUtils.moeda(preco);
+        Validador.exigirPositivo(normalizado, "Preço deve ser de pelo menos um centavo");
+        this.preco = normalizado;
     }
 
     public int getQuantidadeEmEstoque() {
